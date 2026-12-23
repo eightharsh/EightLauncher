@@ -1,6 +1,5 @@
 package com.eightharsh.eightharsh.feature.appslist
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,23 +45,16 @@ fun AppsList(
     val appsListAlignment by appsListViewModel.appsAlignment.collectAsState(initial = DefaultSettingsUi.APPS_ALIGNMENT)
     val showWallpaper by appsListViewModel.showWallpaper.collectAsState(initial = false)
     val sections by appsListViewModel.appSections.collectAsState()
-    val openGroupId by appsListViewModel.openGroupId.collectAsState()
+    val selectedTab by appsListViewModel.selectedTab.collectAsState()
     val itemColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
 
-    // Flat list while searching or without groups; otherwise group names, or the apps of the entered group.
-    val flat = sections.singleOrNull()?.id == ""
-    val openSection = sections.firstOrNull { it.id == openGroupId }.takeUnless { flat }
-    val visibleApps = when {
-        flat -> sections.single().items
-        openSection != null -> openSection.items
-        else -> emptyList()
-    }
+    // One untitled section while searching or without groups; otherwise "All", the groups and Other, as tabs.
+    val showTabs = sections.size > 1
+    val current = sections.firstOrNull { it.id == selectedTab } ?: sections.firstOrNull()
+    val visibleApps = current?.items.orEmpty()
 
-    // Back leaves the group first, before the pager's own back handling
-    BackHandler(enabled = openSection != null) { appsListViewModel.closeGroup() }
-
-    // Entering or leaving a group starts at the top of the list
-    LaunchedEffect(openGroupId) { scrollState.scrollToItem(0) }
+    // Switching tabs starts at the top of the list
+    LaunchedEffect(current?.id) { scrollState.scrollToItem(0) }
 
     Box(
         modifier
@@ -82,37 +74,23 @@ fun AppsList(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            if (!flat && openSection == null) {
-                items(sections, key = { "group-${it.id}" }) { section ->
-                    AppGroupRow(
-                        name = section.name,
-                        preview = groupPreview(section.items.map { it.app.displayName }),
-                        onClick = { appsListViewModel.openGroup(section.id) },
-                        alignment = appsListAlignment,
+            if (showTabs) {
+                item(key = "group-tabs") {
+                    AppGroupTabs(
+                        tabs = sections.map { it.id to it.name },
+                        selectedId = current?.id.orEmpty(),
+                        onSelect = appsListViewModel::selectTab,
                         color = itemColor,
                         shadow = showWallpaper,
-                        modifier = Modifier.animateItem()
                     )
                 }
-            }
-
-            if (openSection != null) {
-                item(key = "group-header") {
-                    AppGroupHeader(
-                        name = openSection.name,
-                        color = itemColor,
-                        shadow = showWallpaper,
-                        onBack = appsListViewModel::closeGroup,
-                        modifier = Modifier.animateItem()
-                    )
-                }
-                if (openSection.items.isEmpty()) {
+                if (visibleApps.isEmpty()) {
                     item(key = "group-empty") {
                         Text(
                             text = "Nothing here yet. Long-press any app and choose Move to group.",
                             color = itemColor,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.animateItem().padding(top = 8.dp).alpha(0.6f)
+                            modifier = Modifier.animateItem().padding(top = 12.dp).alpha(0.6f)
                         )
                     }
                 }

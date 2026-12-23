@@ -71,7 +71,7 @@ fun AppGroupsSheet(
             Text("App groups", style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text(
-                "Your app list shows these groups like folders; tap one to see its apps, and go back to return. " +
+                "Your app list shows these groups as tabs next to All; tap one to see just its apps. " +
                     "Apps you don't place stay in Other. You can also long-press any app and choose Move to group.",
                 style = MaterialTheme.typography.bodySmall
             )

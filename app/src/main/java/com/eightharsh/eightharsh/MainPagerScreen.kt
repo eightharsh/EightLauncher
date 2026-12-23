@@ -159,7 +159,7 @@ fun MainPagerScreen(
     // Tidy up apps list when it closes or opens
     LaunchedEffect(isAppsListVisible) {
         if (!isAppsListVisible) {
-            appsListViewModel.onSearchExpandedChanged(false) // also returns to the group names
+            appsListViewModel.onSearchExpandedChanged(false)
             appslistScrollState.scrollToItem(0)
             viewModel.setBottomSheetVisible(false)
         } else if (autoOpenSearch) {

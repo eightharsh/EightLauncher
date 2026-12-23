@@ -71,8 +71,6 @@ class AppsListViewModel @Inject constructor(
         if (!_searchExpanded.value) {
             _searchText.value = ""
         }
-        // Leaving or entering search starts again from the group names
-        _openGroupId.value = null
     }
 
     // Apps
@@ -141,7 +139,7 @@ class AppsListViewModel @Inject constructor(
     /**
      * The list split into the user's groups, with Other last. While searching, or before any group exists,
      * it is one untitled section so the list behaves exactly as before.
-     * Groups work like folders: the list shows group names, and [openGroupId] is the one currently entered.
+     * With groups, an "All" section (id "") comes first; the list shows them as tabs, [selectedTab] being the open one.
      */
     val appSections: StateFlow<List<AppSection<AppListItem>>> = combine(
         appListItems,
@@ -149,15 +147,15 @@ class AppsListViewModel @Inject constructor(
         _searchText
     ) { items, groups, query ->
         if (query.isNotBlank() || groups.isEmpty) listOf(AppSection("", "", false, items))
-        else groups.sections(items) { it.app.packageName }
+        else listOf(AppSection("", "All", false, items)) + groups.sections(items) { it.app.packageName }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
 
-    private val _openGroupId = MutableStateFlow<String?>(null)
-    val openGroupId: StateFlow<String?> = _openGroupId.asStateFlow()
-    fun openGroup(id: String) { _openGroupId.value = id }
-    fun closeGroup() { _openGroupId.value = null }
+    // Kept while the launcher runs, so a short tab like "Study" stays the list you come back to
+    private val _selectedTab = MutableStateFlow("")
+    val selectedTab: StateFlow<String> = _selectedTab.asStateFlow()
+    fun selectTab(id: String) { _selectedTab.value = id }
 }
