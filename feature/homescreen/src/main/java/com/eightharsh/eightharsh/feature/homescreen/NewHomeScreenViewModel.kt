@@ -120,6 +120,19 @@ class NewHomeScreenViewModel @Inject constructor(
         }
     }
 
+    // Date, refreshed by the system clock so it rolls over at midnight and after time changes
+    private fun currentDateText(): String =
+        SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date())
+
+    val dateText: StateFlow<String> = timeTicksFlow()
+        .map { currentDateText() }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = currentDateText()
+        )
+
     // Favorite Apps
     val favoriteApps: StateFlow<List<InstalledApp>> = kotlinx.coroutines.flow.combine(
         getFavoriteAppsUseCase(), personalRepository.shuffleOnUnlock, personalRepository.shuffledPackages,

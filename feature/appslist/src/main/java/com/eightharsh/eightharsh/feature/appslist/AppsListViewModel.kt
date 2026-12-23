@@ -1,6 +1,11 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.ui.Alignment
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eightharsh.eightharsh.core.common.formatScreenTime
@@ -12,13 +17,11 @@ import com.eightharsh.eightharsh.core.model.InstalledApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.time.Duration.Companion.milliseconds
 
 data class AppListItem(
     val app: InstalledApp,
@@ -33,7 +36,8 @@ class AppsListViewModel @Inject constructor(
     screenTimeSettingsRepository: ScreenTimeSettingsRepository,
     searchAppsUseCase: SearchAppsUseCase,
     screenTimeRepository: ScreenTimeRepository,
-    personalRepository: com.eightharsh.eightharsh.core.domain.personal.PersonalRepository
+    personalRepository: com.eightharsh.eightharsh.core.domain.personal.PersonalRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context
 ) : ViewModel() {
     // Settings
     val showScreenTimeApp = screenTimeSettingsRepository.showScreenTimeApp
@@ -80,23 +84,24 @@ class AppsListViewModel @Inject constructor(
             initialValue = AppSearchResult("", emptyList())
         )
 
-    private val todayFlow: Flow<String> = flow {
-        while (true) {
-            val now = Date()
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(now)
-            emit(today)
+    private fun getToday(): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-            val calendar = Calendar.getInstance().apply {
-                time = now
-                add(Calendar.DAY_OF_YEAR, 1)
-                set(Calendar.HOUR_OF_DAY, 0)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
+    // Follow the system clock instead of sleeping until midnight, so manual time and time-zone changes are caught too
+    private val todayFlow: Flow<String> = callbackFlow {
+        trySend(getToday())
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                trySend(getToday())
             }
-            val delayMs = calendar.timeInMillis - System.currentTimeMillis()
-            delay((delayMs + 1000).milliseconds)
         }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        awaitClose { context.unregisterReceiver(receiver) }
     }.distinctUntilChanged()
 
     private val todayUsageMap: Flow<Map<String, Long>> = todayFlow.flatMapLatest { today ->
