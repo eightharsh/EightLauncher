@@ -86,12 +86,13 @@ android {
 }
 
 androidComponents {
-    // Builds the baseline profile plugin adds for recording and benchmarking install as the test app (.dev),
-    // signed with the debug key, so recording a profile can never replace or touch the real launcher
+    // Builds the baseline profile plugin adds for recording and benchmarking get their own throwaway app
+    // (.profile), signed with the debug key. Gradle uninstalls the app it tested when a run ends, so this must
+    // never be the test app (.dev) or the real launcher: doing so once wiped the test app's data.
     onVariants { variant ->
         val type = variant.buildType.orEmpty()
         if (type.startsWith("nonMinified") || type.startsWith("benchmark")) {
-            variant.applicationId.set("com.eightharsh.eightharsh.dev")
+            variant.applicationId.set("com.eightharsh.eightharsh.profile")
             variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
         }
     }

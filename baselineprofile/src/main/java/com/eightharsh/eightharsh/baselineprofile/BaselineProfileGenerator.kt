@@ -13,7 +13,10 @@ import org.junit.runner.RunWith
  * The everyday path through eight: open it, go to the app list, scroll, switch a tab, type a search,
  * and come back. Code used along this path is what the profile tells Android to compile ahead of time.
  */
-private const val TEST_APP_ID = "com.eightharsh.eightharsh.dev"
+// Before the next recording: this fresh app opens on first-time setup, so the journey must step through
+// onboarding before it reaches Home, or the profile will cover the setup screens instead.
+// A throwaway app of its own: Gradle uninstalls it after recording, so it must never be .dev or the real launcher
+private const val TEST_APP_ID = "com.eightharsh.eightharsh.profile"
 
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {

@@ -126,7 +126,7 @@ private fun LivedLine(fraction: Float, color: Color, modifier: Modifier = Modifi
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(fraction)
-                .background(color.copy(alpha = 0.8f))
+                .background(color.copy(alpha = EightAlpha.SOFT))
         )
     }
 }

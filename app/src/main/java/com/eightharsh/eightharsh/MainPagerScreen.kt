@@ -171,6 +171,9 @@ fun MainPagerScreen(
     // Home Screen Pages
     HorizontalPager(
         state = viewModel.pagerState,
+        // Keep the pages next to the current one composed. With the default (0) every swipe rebuilt the
+        // whole app list from scratch and threw it away again, which dropped frames at 120 Hz.
+        beyondViewportPageCount = 1,
         modifier = Modifier
             .fillMaxSize()
             .combinedClickable(

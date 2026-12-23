@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.setValue
@@ -303,7 +304,7 @@ fun HomeScreen(
                     shadow = showWallpaper,
                     color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
-                    screenTimeAlpha = if (showWallpaper) 1f else 0.5f
+                    screenTimeAlpha = if (showWallpaper) 1f else EightAlpha.SECONDARY
                 )
             }
 

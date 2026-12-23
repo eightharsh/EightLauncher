@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,7 @@ fun HomeScreenItem(
     alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     color: Color = MaterialTheme.colorScheme.primary,
     screenTimeColor: Color = MaterialTheme.colorScheme.secondary,
-    screenTimeAlpha: Float = 0.5f,
+    screenTimeAlpha: Float = EightAlpha.SECONDARY,
     shadow: Boolean = false
 ) {
     Row(
