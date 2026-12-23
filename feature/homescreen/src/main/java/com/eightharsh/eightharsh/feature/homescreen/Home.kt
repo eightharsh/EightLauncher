@@ -64,6 +64,7 @@ fun HomeScreen(
     widget: @Composable () -> Unit = {},
     onAppClick: (app: InstalledApp) -> Unit = {},
     onAppLongClick: (app: InstalledApp) -> Unit = {},
+    onHomeLongClick: () -> Unit = {},
     homeViewModel: NewHomeScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -252,6 +253,7 @@ fun HomeScreen(
                         },
                         color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
                         shadow = showWallpaper,
+                        onLongClick = onHomeLongClick,
                         alignment = homeAlignment,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )

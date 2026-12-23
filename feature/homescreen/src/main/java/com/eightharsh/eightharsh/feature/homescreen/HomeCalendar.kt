@@ -1,7 +1,7 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +59,8 @@ fun HomeCalendar(
     markedDay: LocalDate?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // Long-press does what it does anywhere else on Home (opens Settings), instead of opening the calendar
+    onLongClick: () -> Unit = {},
     alignment: Alignment.Horizontal = Alignment.Start,
     color: Color = MaterialTheme.colorScheme.primary,
     shadow: Boolean = false,
@@ -80,7 +82,7 @@ fun HomeCalendar(
     Column(
         horizontalAlignment = alignment,
         modifier = modifier
-            .clickable(onClickLabel = "Open calendar", onClick = onClick)
+            .combinedClickable(onClickLabel = "Open calendar", onClick = onClick, onLongClick = onLongClick)
             .clearAndSetSemantics { contentDescription = spoken }
             .padding(vertical = 8.dp)
             .offset(x = nudge)

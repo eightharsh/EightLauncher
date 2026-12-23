@@ -197,6 +197,10 @@ fun MainPagerScreen(
             homePageIndex -> HomeScreen(
                 onAppClick = handleAppClick,
                 onAppLongClick = handleAppLongClick,
+                onHomeLongClick = {
+                    viewModel.openSettings()
+                    viewModel.setFirstTimeHelp(false)
+                },
                 widget = {
                     HomeWidgetSlot(
                         homeAlignment = homeAlignment,
