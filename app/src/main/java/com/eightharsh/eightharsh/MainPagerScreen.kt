@@ -91,6 +91,16 @@ fun MainPagerScreen(
         }
     }
 
+    // Home button while already on Home: animate back to the favourites page
+    LaunchedEffect(Unit) {
+        viewModel.animatedScrollToMainPage.collect {
+            // Launch separately so an interrupted animation can't block the next request
+            coroutineScope.launch {
+                viewModel.animatedGoToMainPage()
+            }
+        }
+    }
+
     // Generate Apps List tabs
     val isDefaultLauncher by viewModel.isDefaultLauncher.collectAsState()
     val appsListTabs = listOf(
