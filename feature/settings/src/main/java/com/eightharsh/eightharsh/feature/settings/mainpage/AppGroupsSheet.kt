@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,15 +72,11 @@ fun AppGroupsSheet(
         val focusManager = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
-            Text("App groups", style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            Text(
-                "Your app list shows these groups as tabs next to All; tap one to see just its apps. " +
-                    "Apps you don't place stay in Other. You can also long-press any app and choose Move to group. " +
-                    "Hide a group (eye) to keep its apps out of the list and Home; search still finds them.",
-                style = MaterialTheme.typography.bodySmall
+            SheetHeader(
+                title = "App groups",
+                description = "Groups appear as tabs in your app list. Long-press any app to move it. " +
+                    "Hidden groups (eye) stay out of sight: search finds them after 4 letters, and they open with your fingerprint."
             )
-            Spacer(Modifier.height(8.dp))
             groups.groups.forEachIndexed { index, group ->
                 GroupRow(
                     group = group,

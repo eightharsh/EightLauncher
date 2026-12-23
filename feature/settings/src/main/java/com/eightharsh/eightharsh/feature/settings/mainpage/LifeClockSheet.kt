@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,13 +85,10 @@ fun LifeClockSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
-            Text("Life clock", style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            Text(
-                "Shows the days you have left on Home. Everything stays on this phone.",
-                style = MaterialTheme.typography.bodySmall
+            SheetHeader(
+                title = "Life clock",
+                description = "Shows the days you have left on Home. Everything stays on this phone."
             )
-            Spacer(Modifier.height(12.dp))
             SheetLabel("Date of birth")
             OutlinedButton(onClick = { pickBirth = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(LocalDate.ofEpochDay(birth).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)))

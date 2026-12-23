@@ -62,6 +62,26 @@ fun escapeType(fontFamily: FontFamily): Typography {
             fontSize = 20.sp,
             lineHeight = 21.sp,
             letterSpacing = 0.6.sp
+        ),
+        // Buttons, chips and small labels: same font as everything else, not the system default
+        labelLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 18.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.6.sp
+        ), labelMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
+            lineHeight = 18.sp,
+            letterSpacing = 0.6.sp
+        ), labelSmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.6.sp
         )
     )
 

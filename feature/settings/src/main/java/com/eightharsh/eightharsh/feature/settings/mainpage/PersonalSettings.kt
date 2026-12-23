@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -227,8 +228,7 @@ private fun FocusSheet(viewModel: PersonalSettingsViewModel, onDismiss: () -> Un
     var busy by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
-            Text("Focus mode", style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            SheetHeader(title = "Focus mode")
             val active = focus
             if (active != null) {
                 Text(

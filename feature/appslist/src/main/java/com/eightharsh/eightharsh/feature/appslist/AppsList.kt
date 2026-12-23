@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -90,7 +91,7 @@ fun AppsList(
                             text = "Nothing here yet. Long-press any app and choose Move to group.",
                             color = itemColor,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.animateItem().padding(top = 12.dp).alpha(0.6f)
+                            modifier = Modifier.animateItem().padding(top = 12.dp).alpha(EightAlpha.SECONDARY)
                         )
                     }
                 }

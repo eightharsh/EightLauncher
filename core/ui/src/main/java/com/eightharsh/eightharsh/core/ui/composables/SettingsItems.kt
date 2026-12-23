@@ -235,13 +235,13 @@ fun SettingsButton(
 
     val animatedContainerColor by animateColorAsState(
         targetValue = if (isDisabled) MaterialTheme.colorScheme.surfaceContainerLow else if (isSelected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerHigh,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD),
         label = "containerColor"
     )
 
     val animatedContentColor by animateColorAsState(
         targetValue = if (!isDisabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = tween(durationMillis = com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD),
         label = "contentColor"
     )
 

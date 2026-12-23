@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -88,7 +89,7 @@ fun HomeCountdown(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
-            modifier = Modifier.alpha(0.7f)
+            modifier = Modifier.alpha(EightAlpha.SECONDARY)
         )
         AnimatedContent(
             targetState = valueText,
@@ -103,7 +104,7 @@ fun HomeCountdown(
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.alpha(if (remaining == null && !showDate) 0.6f else 1f)
+                modifier = Modifier.alpha(if (remaining == null && !showDate) EightAlpha.SECONDARY else 1f)
             )
         }
     }

@@ -179,8 +179,8 @@ fun ThemeOptions(
             item(key = "match_wallpaper_button") {
                 AnimatedVisibility(
                     visible = !showWallpaper,
-                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
-                    exit = fadeOut(tween(300)) + shrinkVertically(tween(300))
+                    enter = fadeIn(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD)) + expandVertically(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD)),
+                    exit = fadeOut(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD)) + shrinkVertically(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD))
                 ) {
 
                     SettingsNavigationItem(

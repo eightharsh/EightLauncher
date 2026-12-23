@@ -62,7 +62,7 @@ fun LockedAppFolderUI(
 
     val imageMorphProgress by animateFloatAsState(
         targetValue = if (isImagePressed) 1f else 0f,
-        animationSpec = tween(400),
+        animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD),
         label = "polygon_morph_progress"
     )
 

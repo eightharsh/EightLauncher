@@ -1,5 +1,8 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import androidx.compose.animation.core.tween
+import com.eightharsh.eightharsh.core.theme.EightMotion
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -53,8 +56,8 @@ fun AppGroupTabs(
     ) {
         tabs.forEach { (id, name) ->
             val selected = id == selectedId
-            val alpha by animateFloatAsState(if (selected) 1f else 0.45f, label = "tabAlpha")
-            val line by animateColorAsState(if (selected) color else Color.Transparent, label = "tabLine")
+            val alpha by animateFloatAsState(if (selected) 1f else EightAlpha.MUTED, tween(EightMotion.QUICK), label = "tabAlpha")
+            val line by animateColorAsState(if (selected) color else Color.Transparent, tween(EightMotion.QUICK), label = "tabLine")
             Column(
                 horizontalAlignment = Alignment.Start,
                 modifier = Modifier

@@ -166,8 +166,8 @@ fun AnimatedPillSearchBar(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = fadeIn(animationSpec = tween(300)),
-                exit = fadeOut(animationSpec = tween(300))
+                enter = fadeIn(animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.QUICK)),
+                exit = fadeOut(animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.QUICK))
             ) {
                 BasicTextField(
                     value = textFieldValue,

@@ -2,7 +2,6 @@ package com.eightharsh.eightharsh
 
 import android.app.Application
 import android.content.Context
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.pager.PagerState
@@ -173,7 +172,7 @@ class MainPagerScreenViewModel @Inject constructor(
 
         pagerState.animateScrollToPage(
             targetPage,
-            animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = com.eightharsh.eightharsh.core.theme.EightMotion.PAGE, easing = com.eightharsh.eightharsh.core.theme.EightMotion.Emphasized)
         )
     }
 

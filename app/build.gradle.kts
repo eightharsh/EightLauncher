@@ -63,6 +63,14 @@ android {
                 "../proguard-rules.pro"
             )
         }
+        // Release-speed build that installs over the test (.dev) app, for checking real performance
+        create("staging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-staging"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {

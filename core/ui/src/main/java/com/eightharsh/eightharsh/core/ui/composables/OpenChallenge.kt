@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -91,7 +92,7 @@ fun OpenChallenge(
                 attemptText,
                 color = onColor,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.alpha(0.75f)
+                modifier = Modifier.alpha(EightAlpha.SECONDARY)
             )
 
             if (goals.isNotEmpty()) {

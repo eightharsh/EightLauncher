@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -89,7 +90,7 @@ fun HomeLifeClock(
             text = "Life",
             color = color,
             style = MaterialTheme.typography.labelMedium.copy(shadow = textShadow),
-            modifier = Modifier.alpha(0.7f)
+            modifier = Modifier.alpha(EightAlpha.SECONDARY)
         )
         AnimatedContent(
             targetState = valueText,
@@ -119,7 +120,7 @@ private fun LivedLine(fraction: Float, color: Color, modifier: Modifier = Modifi
             .width(72.dp)
             .height(2.dp)
             .clip(RoundedCornerShape(1.dp))
-            .background(color.copy(alpha = 0.2f))
+            .background(color.copy(alpha = EightAlpha.TRACK))
     ) {
         Box(
             Modifier

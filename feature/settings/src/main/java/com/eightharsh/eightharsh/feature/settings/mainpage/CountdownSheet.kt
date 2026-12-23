@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,11 +75,9 @@ fun CountdownSheet(
         val focusManager = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
-            Text("Countdown", style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            Text(
-                "Shown in the top-right corner of Home. Tap it there to see the exact date.",
-                style = MaterialTheme.typography.bodySmall
+            SheetHeader(
+                title = "Countdown",
+                description = "Shown in the top-right corner of Home. Tap it there to see the exact date."
             )
             OutlinedTextField(
                 value = label,
