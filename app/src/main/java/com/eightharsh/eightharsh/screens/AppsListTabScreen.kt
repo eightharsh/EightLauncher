@@ -1,7 +1,5 @@
 package com.eightharsh.eightharsh.screens
 
-import com.eightharsh.eightharsh.feature.appslist.launchWebSearch
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
@@ -32,7 +30,6 @@ fun AppsListTabScreen(
     hapticFeedbackEnabled: Boolean
 ) {
     val haptics = LocalHapticFeedback.current
-    val context = LocalContext.current
 
     val searchText by appsListViewModel.searchText.collectAsState()
     val searchExpanded by appsListViewModel.searchExpanded.collectAsState()
@@ -87,11 +84,6 @@ fun AppsListTabScreen(
             if (app != null) {
                 keyboardController?.hide()
                 handleAppClick(app)
-            } else if (query.isNotBlank()) {
-                // No app matches: Enter searches the web instead
-                keyboardController?.hide()
-                appsListViewModel.onSearchExpandedChanged(false)
-                launchWebSearch(context, query)
             } else {
                 doHapticFeedBack(haptics, hapticFeedbackEnabled)
             }

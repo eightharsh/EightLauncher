@@ -1,6 +1,5 @@
 package com.eightharsh.eightharsh.feature.appslist
 
-import com.eightharsh.eightharsh.core.domain.search.SettingsShortcut
 import com.eightharsh.eightharsh.core.domain.search.Calculator
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -53,10 +52,8 @@ fun AppsList(
     val selectedTab by appsListViewModel.selectedTab.collectAsState()
     val query by appsListViewModel.searchText.collectAsState()
     val context = LocalContext.current
-    // Search extras, worked out only when the text changes
+    // A sum typed into search, worked out only when the text changes
     val answer = remember(query) { Calculator.evaluate(query)?.let(Calculator::format) }
-    val shortcuts = remember(query) { SettingsShortcut.match(query) }
-    val searching = query.isNotBlank()
     val mutedColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary
     val mutedAlpha = if (showWallpaper) 1f else 0.5f
     val itemColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
@@ -142,47 +139,6 @@ fun AppsList(
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeAlpha = if (showWallpaper) 1f else 0.5f
                 )
-            }
-
-            // After the apps: matching Android settings, then the web
-            if (searching) {
-                items(shortcuts, key = { "search-setting-${it.name}" }) { shortcut ->
-                    HomeScreenItem(
-                        modifier = Modifier.animateItem(),
-                        appName = shortcut.label,
-                        screenTime = "settings",
-                        onAppClick = {
-                            appsListViewModel.onSearchExpandedChanged(false)
-                            openSettingsShortcut(context, shortcut)
-                        },
-                        onAppLongClick = {},
-                        showScreenTime = true,
-                        alignment = appsListAlignment,
-                        shadow = showWallpaper,
-                        color = itemColor,
-                        screenTimeColor = mutedColor,
-                        screenTimeAlpha = mutedAlpha
-                    )
-                }
-                item(key = "search-web") {
-                    HomeScreenItem(
-                        modifier = Modifier.animateItem(),
-                        appName = "“${query.trim()}”",
-                        screenTime = "search web",
-                        onAppClick = {
-                            val text = query
-                            appsListViewModel.onSearchExpandedChanged(false)
-                            launchWebSearch(context, text)
-                        },
-                        onAppLongClick = {},
-                        showScreenTime = true,
-                        alignment = appsListAlignment,
-                        shadow = showWallpaper,
-                        color = itemColor,
-                        screenTimeColor = mutedColor,
-                        screenTimeAlpha = mutedAlpha
-                    )
-                }
             }
 
             item {
