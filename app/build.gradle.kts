@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.eight.android.testing)
     alias(libs.plugins.eight.android.room)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.baselineprofile)
 }
 
 val personalSigning = Properties().apply {
@@ -85,12 +86,30 @@ android {
 }
 
 androidComponents {
+    // Builds the baseline profile plugin adds for recording and benchmarking install as the test app (.dev),
+    // signed with the debug key, so recording a profile can never replace or touch the real launcher
+    onVariants { variant ->
+        val type = variant.buildType.orEmpty()
+        if (type.startsWith("nonMinified") || type.startsWith("benchmark")) {
+            variant.applicationId.set("com.eightharsh.eightharsh.dev")
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         variant.outputs.single().outputFileName.set("EightLauncher.apk")
     }
 }
 
+// The profile is recorded on a phone (see baselineprofile/) and checked in, so every build ships it
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
+}
+
 dependencies {
+    // Installs the shipped baseline profile on phones that didn't get the app from the Play Store
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.bundles.androidx.core)
     implementation(libs.bundles.compose.ui)
     implementation(libs.bundles.navigation3)
