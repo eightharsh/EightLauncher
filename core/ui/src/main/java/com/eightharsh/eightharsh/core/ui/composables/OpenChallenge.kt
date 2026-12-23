@@ -33,8 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -74,21 +72,13 @@ fun OpenChallenge(
 
     BackHandler(onBack = goBack)
 
-    val onColor = MaterialTheme.colorScheme.onPrimaryFixed
+    // Same surface and text colours as Home, so the pause follows whichever theme is chosen
+    val onColor = MaterialTheme.colorScheme.primary
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryFixed,
-                        MaterialTheme.colorScheme.secondaryFixed
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(0f, Float.POSITIVE_INFINITY)
-                )
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .pointerInput(Unit) {},
         contentAlignment = Alignment.Center
     ) {
@@ -138,7 +128,10 @@ fun OpenChallenge(
                         if (enabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         goBack()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = onColor, contentColor = MaterialTheme.colorScheme.primaryFixed)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Icon(Icons.AutoMirrored.Default.ArrowBack, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
