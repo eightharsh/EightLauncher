@@ -38,6 +38,7 @@ import com.eightharsh.eightharsh.feature.workapps.WorkApps
 import com.eightharsh.eightharsh.privatespace.PrivateSpace
 import com.eightharsh.eightharsh.screens.AppsListTabScreen
 import com.eightharsh.eightharsh.screens.HomeWidgetSlot
+import com.eightharsh.eightharsh.screens.HiddenAppUnlock
 import com.eightharsh.eightharsh.screens.MoveToGroupDialog
 import com.eightharsh.eightharsh.screens.OpenChallengeOverlay
 import kotlinx.coroutines.launch
@@ -234,6 +235,12 @@ fun MainPagerScreen(
             onCreate = { viewModel.createGroupAndMove(it, app.packageName) },
             onDismiss = viewModel::dismissGroupPicker
         )
+    }
+
+    // Fingerprint or screen lock before opening an app from a hidden group
+    val unlockRequest by viewModel.unlockRequest.collectAsState()
+    unlockRequest?.let { request ->
+        HiddenAppUnlock(appName = request.app.displayName, onResult = viewModel::onUnlockResult)
     }
 
     // Open Challenge

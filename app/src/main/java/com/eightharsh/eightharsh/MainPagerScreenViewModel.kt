@@ -47,6 +47,7 @@ import com.eightharsh.eightharsh.core.domain.personal.formatRemaining
 import com.eightharsh.eightharsh.core.domain.personal.pauseSeconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import android.os.SystemClock
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -224,6 +225,12 @@ class MainPagerScreenViewModel @Inject constructor(
         onAppOpened: ((String) -> Unit)? = null
     ) {
         viewModelScope.launch {
+            // Apps in hidden groups ask for the screen lock first
+            val hidden = runCatching { personalRepository.appGroups.first().hiddenPackages }.getOrDefault(emptySet())
+            if (app.packageName in hidden && SystemClock.elapsedRealtime() >= unlockedUntil) {
+                _unlockRequest.value = UnlockRequest(app, overrideChallenge, onAppOpened)
+                return@launch
+            }
             when (tryOpenAppUseCase(app.packageName, overrideChallenge)) {
                 TryOpenAppResult.ShowChallenge -> {
                     val attempt = runCatching { personalRepository.recordPauseAttempt(app.packageName) }.getOrDefault(1)
@@ -267,6 +274,21 @@ class MainPagerScreenViewModel @Inject constructor(
     val showBottomSheet: StateFlow<Boolean> = _showBottomSheet.asStateFlow()
     fun setBottomSheetVisible(visibility: Boolean) {
         _showBottomSheet.value = visibility
+    }
+
+    // Hidden groups: one fingerprint or PIN check covers a minute, so a pause screen or a quick switch doesn't ask twice
+    data class UnlockRequest(val app: InstalledApp, val overrideChallenge: Boolean, val onAppOpened: ((String) -> Unit)?)
+    private val _unlockRequest = MutableStateFlow<UnlockRequest?>(null)
+    val unlockRequest: StateFlow<UnlockRequest?> = _unlockRequest.asStateFlow()
+    private var unlockedUntil = 0L
+
+    fun onUnlockResult(success: Boolean) {
+        val request = _unlockRequest.value ?: return
+        _unlockRequest.value = null
+        if (success) {
+            unlockedUntil = SystemClock.elapsedRealtime() + 60_000L
+            openApp(request.app, request.overrideChallenge, request.onAppOpened)
+        }
     }
 
     // App groups: the long-press "Move to group" picker

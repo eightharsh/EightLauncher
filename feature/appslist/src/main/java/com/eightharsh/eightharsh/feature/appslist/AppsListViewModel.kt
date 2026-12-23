@@ -76,9 +76,12 @@ class AppsListViewModel @Inject constructor(
     // Apps
     val searchResults: StateFlow<AppSearchResult> = combine(
         searchAppsUseCase(_searchText, hiddenAppsInSearch),
-        personalRepository.focusSession
-    ) { results, focus ->
-        results.copy(apps = results.apps.filterNot { it.packageName in focus?.packages.orEmpty() })
+        personalRepository.focusSession,
+        personalRepository.appGroups
+    ) { results, focus, groups ->
+        // Hidden-group apps only turn up once the search is a few letters long
+        val hidden = groups.hiddenFromSearch(results.query)
+        results.copy(apps = results.apps.filterNot { it.packageName in focus?.packages.orEmpty() || it.packageName in hidden })
     }
         .stateIn(
             scope = viewModelScope,

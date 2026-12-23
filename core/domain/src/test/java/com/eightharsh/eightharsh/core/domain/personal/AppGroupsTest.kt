@@ -56,4 +56,10 @@ class AppGroupsTest {
         val groups = base.add("private", "Private").assign("bitwarden", "private").setHidden("private", true)
         assertEquals(emptySet<String>(), groups.assign("bitwarden", null).hiddenPackages)
     }
+    @Test fun `hidden apps need four letters of search`() {
+        val groups = base.add("private", "Private").assign("bitwarden", "private").setHidden("private", true)
+        assertEquals(setOf("bitwarden"), groups.hiddenFromSearch(""))
+        assertEquals(setOf("bitwarden"), groups.hiddenFromSearch(" bit "))
+        assertEquals(emptySet<String>(), groups.hiddenFromSearch("bitw"))
+    }
 }

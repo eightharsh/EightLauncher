@@ -4,6 +4,9 @@ const val APP_GROUP_NAME_MAX_LENGTH = 24
 const val APP_GROUPS_MAX = 12
 const val OTHER_GROUP_ID = "other"
 
+/** Letters a search needs before it shows apps from hidden groups, so a glance at "b" doesn't reveal them. */
+const val HIDDEN_GROUP_SEARCH_MIN_LENGTH = 4
+
 /**
  * A user's app group. A [hidden] group is out of sight: no tab, and its apps leave All and Home favourites,
  * but search still finds them. It hides, it doesn't lock.
@@ -62,6 +65,10 @@ data class AppGroups(
             val hiddenIds = groups.filter { it.hidden }.mapTo(mutableSetOf()) { it.id }
             return assignments.filterValues { it in hiddenIds }.keys
         }
+
+    /** Hidden apps a search for [query] must still leave out: all of them until it is long enough. */
+    fun hiddenFromSearch(query: String): Set<String> =
+        if (query.trim().length < HIDDEN_GROUP_SEARCH_MIN_LENGTH) hiddenPackages else emptySet()
 
     fun toggleCollapsed(id: String): AppGroups =
         if (id == OTHER_GROUP_ID) copy(otherCollapsed = !otherCollapsed)
