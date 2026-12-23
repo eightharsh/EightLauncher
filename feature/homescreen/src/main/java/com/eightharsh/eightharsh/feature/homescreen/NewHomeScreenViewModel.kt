@@ -136,9 +136,10 @@ class NewHomeScreenViewModel @Inject constructor(
     // Favorite Apps
     val favoriteApps: StateFlow<List<InstalledApp>> = kotlinx.coroutines.flow.combine(
         getFavoriteAppsUseCase(), personalRepository.shuffleOnUnlock, personalRepository.shuffledPackages,
-        personalRepository.focusSession
-    ) { apps, enabled, order, focus ->
-        val visibleApps = apps.filterNot { it.packageName in focus?.packages.orEmpty() }
+        personalRepository.focusSession, personalRepository.appGroups
+    ) { apps, enabled, order, focus, groups ->
+        val hidden = groups.hiddenPackages
+        val visibleApps = apps.filterNot { it.packageName in focus?.packages.orEmpty() || it.packageName in hidden }
         if (!enabled) visibleApps else visibleApps.sortedBy { app -> order.indexOf(app.packageName).takeIf { it >= 0 } ?: Int.MAX_VALUE }
     }
         .stateIn(

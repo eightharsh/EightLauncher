@@ -71,7 +71,7 @@ class BackupTest {
     }
     @Test fun `app groups survive export and restore`() = runBlocking {
         coEvery { apps.getAllForBackup() } returns emptyList()
-        repo.updateAppGroups { it.add("study", "Study").assign("com.classroom", "study").toggleCollapsed("other") }
+        repo.updateAppGroups { it.add("study", "Study").assign("com.classroom", "study").toggleCollapsed("other").setHidden("study", true) }
         val exported = repo.exportBackup()
         repo.updateAppGroups { com.eightharsh.eightharsh.core.domain.personal.AppGroups() }
         repo.importBackup(exported)
@@ -79,6 +79,7 @@ class BackupTest {
         assertEquals(listOf("Study"), groups.groups.map { it.name })
         assertEquals("study", groups.groupOf("com.classroom"))
         assertTrue(groups.otherCollapsed)
+        assertTrue(groups.groups.single().hidden)
     }
     @Test fun `backup without app groups clears them`() = runBlocking {
         repo.updateAppGroups { it.add("study", "Study") }

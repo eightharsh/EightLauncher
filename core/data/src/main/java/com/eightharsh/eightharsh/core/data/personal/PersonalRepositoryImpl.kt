@@ -388,6 +388,7 @@ internal fun encodeAppGroups(groups: AppGroups): String = JsonObject().apply {
     add("groups", JsonArray().apply {
         groups.groups.forEach { g -> add(JsonObject().apply {
             addProperty("id", g.id); addProperty("name", g.name); addProperty("collapsed", g.collapsed)
+            addProperty("hidden", g.hidden)
         }) }
     })
     add("assignments", JsonObject().apply { groups.assignments.forEach { (pkg, id) -> addProperty(pkg, id) } })
@@ -399,7 +400,7 @@ internal fun decodeAppGroups(json: String): AppGroups {
     val obj = JsonParser.parseString(json).asJsonObject
     val groups = obj["groups"]?.asJsonArray?.map { item ->
         val g = item.asJsonObject
-        AppGroup(g["id"].asString, g["name"].asString, g["collapsed"]?.asBoolean ?: false)
+        AppGroup(g["id"].asString, g["name"].asString, g["collapsed"]?.asBoolean ?: false, g["hidden"]?.asBoolean ?: false)
     }.orEmpty()
     val assignments = obj["assignments"]?.asJsonObject?.entrySet()?.associate { (pkg, id) ->
         require(pkg.matches(Regex("[A-Za-z0-9_.]{1,255}")))

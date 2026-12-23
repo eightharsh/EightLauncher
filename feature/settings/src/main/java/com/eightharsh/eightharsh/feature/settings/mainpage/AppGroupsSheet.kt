@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
@@ -55,6 +57,7 @@ fun AppGroupsSheet(
     onRename: (String, String) -> Unit,
     onDelete: (String) -> Unit,
     onMove: (String, Int) -> Unit,
+    onSetHidden: (String, Boolean) -> Unit,
     onSetMembers: (String, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -72,7 +75,8 @@ fun AppGroupsSheet(
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Text(
                 "Your app list shows these groups as tabs next to All; tap one to see just its apps. " +
-                    "Apps you don't place stay in Other. You can also long-press any app and choose Move to group.",
+                    "Apps you don't place stay in Other. You can also long-press any app and choose Move to group. " +
+                    "Hide a group (eye) to keep its apps out of the list and Home; search still finds them.",
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(8.dp))
@@ -85,6 +89,7 @@ fun AppGroupsSheet(
                     onChooseApps = { choosing = group.id },
                     onRename = { renaming = group.id },
                     onMove = { onMove(group.id, it) },
+                    onToggleHidden = { onSetHidden(group.id, !group.hidden) },
                     onDelete = { deleting = group.id },
                 )
             }
@@ -139,18 +144,25 @@ private fun GroupRow(
     onChooseApps: () -> Unit,
     onRename: () -> Unit,
     onMove: (Int) -> Unit,
+    onToggleHidden: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Column(Modifier.weight(1f).clickable(onClick = onRename).padding(vertical = 8.dp)) {
             Text(group.name, style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (count == 1) "1 app" else "$count apps",
+                (if (count == 1) "1 app" else "$count apps") + if (group.hidden) " · hidden, search only" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         TextButton(onClick = onChooseApps) { Text("Apps") }
+        IconButton(onClick = onToggleHidden) {
+            Icon(
+                if (group.hidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                if (group.hidden) "Show ${group.name}" else "Hide ${group.name}"
+            )
+        }
         IconButton(enabled = canMoveUp, onClick = { onMove(-1) }) { Icon(Icons.Default.KeyboardArrowUp, "Move ${group.name} up") }
         IconButton(enabled = canMoveDown, onClick = { onMove(1) }) { Icon(Icons.Default.KeyboardArrowDown, "Move ${group.name} down") }
         IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Delete ${group.name}") }

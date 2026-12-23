@@ -147,7 +147,15 @@ class AppsListViewModel @Inject constructor(
         _searchText
     ) { items, groups, query ->
         if (query.isNotBlank() || groups.isEmpty) listOf(AppSection("", "", false, items))
-        else listOf(AppSection("", "All", false, items)) + groups.sections(items) { it.app.packageName }
+        else {
+            // Apps of hidden groups appear only in search
+            val hidden = groups.hiddenPackages
+            val visible = if (hidden.isEmpty()) items else items.filterNot { it.app.packageName in hidden }
+            val sections = groups.sections(visible) { it.app.packageName }
+            // Only hidden groups (just Other left): a plain list without tabs
+            if (sections.size == 1) listOf(AppSection("", "", false, visible))
+            else listOf(AppSection("", "All", false, visible)) + sections
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

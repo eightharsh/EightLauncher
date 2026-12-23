@@ -44,4 +44,16 @@ class AppGroupsTest {
         assertThrows(IllegalArgumentException::class.java) { base.add("study", "Again") }
         assertThrows(IllegalArgumentException::class.java) { base.add(OTHER_GROUP_ID, "Other") }
     }
+    @Test fun `a hidden group leaves the sections and lists its apps as hidden`() {
+        val groups = base.add("private", "Private").assign("bitwarden", "private").assign("classroom", "study")
+            .setHidden("private", true)
+        val sections = groups.sections(listOf("amazon", "classroom")) { it }
+        assertEquals(listOf("study", "social", OTHER_GROUP_ID), sections.map { it.id })
+        assertEquals(setOf("bitwarden"), groups.hiddenPackages)
+        assertEquals(emptySet<String>(), groups.setHidden("private", false).hiddenPackages)
+    }
+    @Test fun `moving an app out of a hidden group unhides it`() {
+        val groups = base.add("private", "Private").assign("bitwarden", "private").setHidden("private", true)
+        assertEquals(emptySet<String>(), groups.assign("bitwarden", null).hiddenPackages)
+    }
 }

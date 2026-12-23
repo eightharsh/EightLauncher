@@ -4,7 +4,11 @@ const val APP_GROUP_NAME_MAX_LENGTH = 24
 const val APP_GROUPS_MAX = 12
 const val OTHER_GROUP_ID = "other"
 
-data class AppGroup(val id: String, val name: String, val collapsed: Boolean = false) {
+/**
+ * A user's app group. A [hidden] group is out of sight: no tab, and its apps leave All and Home favourites,
+ * but search still finds them. It hides, it doesn't lock.
+ */
+data class AppGroup(val id: String, val name: String, val collapsed: Boolean = false, val hidden: Boolean = false) {
     init {
         require(id.matches(Regex("[a-zA-Z0-9-]{1,64}")) && id != OTHER_GROUP_ID) { "Invalid group id" }
         require(name.isNotBlank() && name.length <= APP_GROUP_NAME_MAX_LENGTH) { "Invalid group name" }
@@ -49,6 +53,16 @@ data class AppGroups(
         return copy(groups = groups.toMutableList().apply { add(to, removeAt(from)) })
     }
 
+    fun setHidden(id: String, hidden: Boolean): AppGroups =
+        copy(groups = groups.map { if (it.id == id) it.copy(hidden = hidden) else it })
+
+    /** Apps in hidden groups: kept out of the app list and Home, still found by search. */
+    val hiddenPackages: Set<String>
+        get() {
+            val hiddenIds = groups.filter { it.hidden }.mapTo(mutableSetOf()) { it.id }
+            return assignments.filterValues { it in hiddenIds }.keys
+        }
+
     fun toggleCollapsed(id: String): AppGroups =
         if (id == OTHER_GROUP_ID) copy(otherCollapsed = !otherCollapsed)
         else copy(groups = groups.map { if (it.id == id) it.copy(collapsed = !it.collapsed) else it })
@@ -65,10 +79,10 @@ data class AppGroups(
         return copy(assignments = kept + packageNames.associateWith { groupId })
     }
 
-    /** Splits [items] (already in list order) into sections: each group in order, then Other. Empty groups still show. */
+    /** Splits [items] (already in list order) into sections: each visible group in order, then Other. Empty groups still show; hidden ones don't. */
     fun <T> sections(items: List<T>, packageOf: (T) -> String): List<AppSection<T>> {
         val byGroup = items.groupBy { groupOf(packageOf(it)) ?: OTHER_GROUP_ID }
-        return groups.map { AppSection(it.id, it.name, it.collapsed, byGroup[it.id].orEmpty()) } +
+        return groups.filterNot { it.hidden }.map { AppSection(it.id, it.name, it.collapsed, byGroup[it.id].orEmpty()) } +
             AppSection(OTHER_GROUP_ID, "Other", otherCollapsed, byGroup[OTHER_GROUP_ID].orEmpty())
     }
 }
