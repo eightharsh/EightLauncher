@@ -1,5 +1,9 @@
 package com.eightharsh.eightharsh
 
+import androidx.core.content.ContextCompat
+import android.content.IntentFilter
+import android.content.Intent
+import android.content.BroadcastReceiver
 import android.app.Application
 import android.content.Context
 import androidx.compose.animation.core.tween
@@ -275,11 +279,26 @@ class MainPagerScreenViewModel @Inject constructor(
         _showBottomSheet.value = visibility
     }
 
-    // Hidden groups: one fingerprint or PIN check covers a minute, so a pause screen or a quick switch doesn't ask twice
+    // Hidden groups: one fingerprint or PIN check covers a minute, so a pause screen or a quick switch doesn't ask twice.
+    // Turning the screen off ends it at once, so a phone that was locked or handed over always asks again.
     data class UnlockRequest(val app: InstalledApp, val overrideChallenge: Boolean, val onAppOpened: ((String) -> Unit)?)
     private val _unlockRequest = MutableStateFlow<UnlockRequest?>(null)
     val unlockRequest: StateFlow<UnlockRequest?> = _unlockRequest.asStateFlow()
     private var unlockedUntil = 0L
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) { unlockedUntil = 0L }
+    }
+
+    init {
+        ContextCompat.registerReceiver(
+            context, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    override fun onCleared() {
+        runCatching { getApplication<Application>().unregisterReceiver(screenOffReceiver) }
+        super.onCleared()
+    }
 
     fun onUnlockResult(success: Boolean) {
         val request = _unlockRequest.value ?: return
