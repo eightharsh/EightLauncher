@@ -44,7 +44,6 @@ import com.eightharsh.eightharsh.feature.settings.favourites.BulkFavouritesManag
 import com.eightharsh.eightharsh.feature.settings.font.ChooseFont
 import com.eightharsh.eightharsh.feature.settings.font.FontLicenceDialog
 import com.eightharsh.eightharsh.feature.settings.hiddenapps.BulkManageHiddenApps
-import com.eightharsh.eightharsh.feature.settings.hiddenapps.HiddenApps
 import com.eightharsh.eightharsh.feature.settings.mainpage.MainSettingsPage
 import com.eightharsh.eightharsh.feature.settings.openchallenges.OpenChallengeSettings
 import com.eightharsh.eightharsh.feature.settings.privacypolicy.PrivacyPolicyDialog
@@ -245,10 +244,7 @@ class MainHomeScreenActivity : ComponentActivity() {
                         )
                     }
                     entry<AppNavKey.Settings.HiddenApps> {
-                        HiddenApps(
-                            goToManageHiddenApps = {
-                                backStack.add(AppNavKey.Settings.BulkHiddenApps)
-                            }) { backStack.removeLastOrNull() }
+                        BulkManageHiddenApps()
                     }
                     entry<AppNavKey.Settings.OpenChallenges> {
                         OpenChallengeSettings()
@@ -264,9 +260,6 @@ class MainHomeScreenActivity : ComponentActivity() {
                     }
                     entry<AppNavKey.Settings.Widget> {
                         WidgetOptions(onBackClick = { backStack.removeLastOrNull() })
-                    }
-                    entry<AppNavKey.Settings.BulkHiddenApps> {
-                        BulkManageHiddenApps()
                     }
                     entry<AppNavKey.Settings.BulkFavouriteApps> {
                         BulkFavouritesManager()

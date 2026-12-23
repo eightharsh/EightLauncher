@@ -36,9 +36,6 @@ sealed interface AppNavKey : NavKey {
         data object Widget : AppNavKey
 
         @Serializable
-        data object BulkHiddenApps : AppNavKey
-
-        @Serializable
         data object BulkFavouriteApps : AppNavKey
 
         @Serializable
