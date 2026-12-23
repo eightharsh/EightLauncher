@@ -48,8 +48,6 @@ fun AppsList(
     val sections by appsListViewModel.appSections.collectAsState()
     val openGroupId by appsListViewModel.openGroupId.collectAsState()
     val itemColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
-    val countColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary
-    val countAlpha = if (showWallpaper) 1f else 0.5f
 
     // Flat list while searching or without groups; otherwise group names, or the apps of the entered group.
     val flat = sections.singleOrNull()?.id == ""
@@ -86,18 +84,14 @@ fun AppsList(
 
             if (!flat && openSection == null) {
                 items(sections, key = { "group-${it.id}" }) { section ->
-                    HomeScreenItem(
-                        modifier = Modifier.animateItem(),
-                        appName = section.name,
-                        screenTime = "${section.items.size}  ›",
-                        onAppClick = { appsListViewModel.openGroup(section.id) },
-                        onAppLongClick = {},
-                        showScreenTime = true,
+                    AppGroupRow(
+                        name = section.name,
+                        preview = groupPreview(section.items.map { it.app.displayName }),
+                        onClick = { appsListViewModel.openGroup(section.id) },
                         alignment = appsListAlignment,
-                        shadow = showWallpaper,
                         color = itemColor,
-                        screenTimeColor = countColor,
-                        screenTimeAlpha = countAlpha
+                        shadow = showWallpaper,
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
