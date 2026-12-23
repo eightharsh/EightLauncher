@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import com.eightharsh.eightharsh.core.domain.personal.monthWeeks
 import com.eightharsh.eightharsh.core.domain.personal.weekdays
 import com.eightharsh.eightharsh.core.theme.EightAlpha
@@ -71,6 +73,11 @@ fun HomeCalendar(
     val weeks = remember(month, firstDay) { monthWeeks(month, firstDay) }
     val title = remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)) }
     val spoken = remember(today, locale) { "Calendar, today is " + today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)) }
+    // Cells grow with the system text size so large text never crowds, but seven always fit the screen
+    val fontScale = LocalDensity.current.fontScale
+    val maxCell = (LocalConfiguration.current.screenWidthDp.dp - 60.dp) / 7
+    val cellWidth = minOf(CellWidth * fontScale, maxCell)
+    val cellHeight = CellHeight * fontScale
     val textShadow = escapeShadow(MaterialTheme.colorScheme.scrim, shadow)
     val dayStyle = MaterialTheme.typography.labelLarge.copy(shadow = textShadow)
 
@@ -105,7 +112,7 @@ fun HomeCalendar(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall.copy(shadow = textShadow),
                     modifier = Modifier
-                        .width(CellWidth)
+                        .width(cellWidth)
                         .alpha(EightAlpha.MUTED)
                 )
             }
@@ -114,7 +121,7 @@ fun HomeCalendar(
         weeks.forEach { week ->
             Row {
                 week.forEach { date ->
-                    Box(Modifier.size(CellWidth, CellHeight), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(cellWidth, cellHeight), contentAlignment = Alignment.Center) {
                         if (date != null) {
                             DayCell(
                                 day = date.dayOfMonth,

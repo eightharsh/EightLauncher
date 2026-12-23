@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
@@ -139,20 +141,50 @@ fun HomeScreen(
     val today by homeViewModel.today.collectAsState()
     val markedDay by homeViewModel.markedDay.collectAsState()
 
+    // Everything on Home starts below the countdown/life clock corner, whatever the alignment
+    val topClearance = if (cornerHeight > 0) maxOf(90.dp, with(density) { cornerHeight.toDp() } + 16.dp) else 90.dp
+
     Box(modifier.fillMaxSize()) {
+      Column(Modifier.fillMaxSize()) {
+        // The calendar has its own fixed place: centred near the top, apart from the apps.
+        // Adding apps or changing the Home alignment never moves it; the apps fill the space below.
+        if (showCalendar) {
+            Spacer(Modifier.height(topClearance))
+            HomeCalendar(
+                today = today,
+                markedDay = markedDay,
+                onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_MAIN).apply {
+                            addCategory(Intent.CATEGORY_APP_CALENDAR)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        })
+                    } catch (e: Exception) {
+                        homeViewModel.logException(e)
+                    }
+                },
+                onLongClick = onHomeLongClick,
+                alignment = Alignment.CenterHorizontally,
+                color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
+                shadow = showWallpaper,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+        }
         LazyColumn(
             state = scrollState,
             verticalArrangement = homeVAlignment,
             horizontalAlignment = homeAlignment,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .weight(1f)
+                // Apps scrolling up slide under the calendar's edge, never over it
+                .clipToBounds()
                 .padding(30.dp, 0.dp)
                 .nestedScroll(nestedScrollConnection)
         ) {
-            //Top padding: always clear of the countdown/life clock corner, even with Home set to Top
+            //Top padding: clear of the corner, or a small gap under the calendar
             item {
-                val cornerClearance = with(density) { cornerHeight.toDp() } + 16.dp
-                Spacer(Modifier.height(if (cornerHeight > 0) maxOf(90.dp, cornerClearance) else 90.dp))
+                Spacer(Modifier.height(if (showCalendar) 24.dp else topClearance))
             }
 
             //Clock
@@ -235,31 +267,6 @@ fun HomeScreen(
                 widget()
             }
 
-            // This month, under the clock and above notes and favourites, so it moves with the Home alignment
-            if (showCalendar) {
-                item(key = "calendar") {
-                    HomeCalendar(
-                        today = today,
-                        markedDay = markedDay,
-                        onClick = {
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_MAIN).apply {
-                                    addCategory(Intent.CATEGORY_APP_CALENDAR)
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                })
-                            } catch (e: Exception) {
-                                homeViewModel.logException(e)
-                            }
-                        },
-                        color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
-                        shadow = showWallpaper,
-                        onLongClick = onHomeLongClick,
-                        alignment = homeAlignment,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-            }
-
             item(key = "quick-notes") { QuickNotes(alignment = homeAlignment) }
 
             //Apps
@@ -310,6 +317,8 @@ fun HomeScreen(
                 Spacer(Modifier.height(90.dp))
             }
         }
+
+      }
 
         // Pinned to the top-right corner, just below the status bar, like system indicators
         if (countdown != null || lifeProfile != null) {
