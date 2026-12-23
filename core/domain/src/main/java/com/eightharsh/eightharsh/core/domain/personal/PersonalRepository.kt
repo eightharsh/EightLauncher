@@ -21,6 +21,16 @@ interface PersonalRepository {
     suspend fun restoreClearedNotes(notes: List<QuickNote>)
     suspend fun setNotePinned(id: String, pinned: Boolean)
 
+    val countdown: Flow<Countdown?>
+    val showCountdown: Flow<Boolean>
+    suspend fun setCountdown(countdown: Countdown?)
+    suspend fun setShowCountdown(value: Boolean)
+
+    val lifeProfile: Flow<LifeProfile?>
+    val showLifeClock: Flow<Boolean>
+    suspend fun setLifeProfile(profile: LifeProfile?)
+    suspend fun setShowLifeClock(value: Boolean)
+
     val notes: Flow<List<QuickNote>>
     val showNotes: Flow<Boolean>
     val shuffleOnUnlock: Flow<Boolean>

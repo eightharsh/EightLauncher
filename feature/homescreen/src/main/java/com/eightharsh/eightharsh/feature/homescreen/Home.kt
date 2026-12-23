@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -85,6 +88,8 @@ fun HomeScreen(
     val favoriteApps by homeViewModel.favoriteApps.collectAsState()
     val showWallpaper by homeViewModel.showWallpaper.collectAsState(initial = false)
     val totalUsage by homeViewModel.totalUsage.collectAsState()
+    val countdown by homeViewModel.countdown.collectAsState()
+    val lifeProfile by homeViewModel.lifeProfile.collectAsState()
 
     val (hour, minute, _) = timeParts
 
@@ -289,6 +294,23 @@ fun HomeScreen(
 
             item {
                 Spacer(Modifier.height(90.dp))
+            }
+        }
+
+        // Pinned to the top-right corner, just below the status bar, like system indicators
+        if (countdown != null || lifeProfile != null) {
+            val cornerColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 12.dp, end = 30.dp)
+                    .widthIn(max = 240.dp)
+            ) {
+                countdown?.let { HomeCountdown(countdown = it, color = cornerColor, shadow = showWallpaper) }
+                lifeProfile?.let { HomeLifeClock(profile = it, color = cornerColor, shadow = showWallpaper) }
             }
         }
     }

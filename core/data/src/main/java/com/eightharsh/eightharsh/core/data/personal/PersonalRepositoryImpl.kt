@@ -28,6 +28,14 @@ class PersonalRepositoryImpl @Inject constructor(
     private val orderKey = stringPreferencesKey("shuffled_favorites")
     private val focusPackages = stringSetPreferencesKey("focus_packages")
     private val focusEnd = longPreferencesKey("focus_end")
+    private val countdownLabel = stringPreferencesKey("countdown_label")
+    private val countdownAt = longPreferencesKey("countdown_at")
+    private val showCountdownKey = booleanPreferencesKey("show_countdown")
+    private val lifeBirth = longPreferencesKey("life_birth")
+    private val lifeCountry = stringPreferencesKey("life_country")
+    private val lifeSex = stringPreferencesKey("life_sex")
+    private val lifeYears = floatPreferencesKey("life_years")
+    private val showLifeKey = booleanPreferencesKey("show_life_clock")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val focusSession = store.data.map { preferences ->
@@ -93,6 +101,44 @@ class PersonalRepositoryImpl @Inject constructor(
             preferences[notesKey] = encodeNotes(current + restored)
         }
     }
+
+    override val countdown = store.data.map { p ->
+        val at = p[countdownAt] ?: return@map null
+        runCatching { Countdown(p[countdownLabel].orEmpty(), at) }.getOrNull()
+    }.distinctUntilChanged()
+    override val showCountdown = store.data.map { it[showCountdownKey] ?: false }.distinctUntilChanged()
+    override suspend fun setCountdown(countdown: Countdown?) {
+        store.edit { p ->
+            if (countdown == null) {
+                p.remove(countdownLabel); p.remove(countdownAt)
+            } else {
+                p[countdownLabel] = countdown.label.trim()
+                p[countdownAt] = countdown.targetAt
+            }
+        }
+    }
+    override suspend fun setShowCountdown(value: Boolean) { store.edit { it[showCountdownKey] = value } }
+
+    override val lifeProfile = store.data.map { p ->
+        val birth = p[lifeBirth] ?: return@map null
+        runCatching {
+            LifeProfile(birth, p[lifeCountry].orEmpty(), Sex.valueOf(p[lifeSex] ?: Sex.UNSPECIFIED.name), p[lifeYears] ?: LifeExpectancy.FALLBACK_YEARS)
+        }.getOrNull()
+    }.distinctUntilChanged()
+    override val showLifeClock = store.data.map { it[showLifeKey] ?: false }.distinctUntilChanged()
+    override suspend fun setLifeProfile(profile: LifeProfile?) {
+        store.edit { p ->
+            if (profile == null) {
+                listOf(lifeBirth, lifeCountry, lifeSex, lifeYears).forEach { p.remove(it) }
+            } else {
+                p[lifeBirth] = profile.birthEpochDay
+                p[lifeCountry] = profile.countryIso3
+                p[lifeSex] = profile.sex.name
+                p[lifeYears] = profile.lifespanYears
+            }
+        }
+    }
+    override suspend fun setShowLifeClock(value: Boolean) { store.edit { it[showLifeKey] = value } }
 
     override val notes = store.data.map { decodeNotes(it[notesKey] ?: "[]") }.distinctUntilChanged()
     override val showNotes = store.data.map { it[showKey] ?: false }.distinctUntilChanged()
@@ -186,9 +232,12 @@ class PersonalRepositoryImpl @Inject constructor(
         listOf("haptic_feedback", "hidden_private_space", "twelve_hour_clock", "show_clock", "big_clock", "show_date",
             "show_status_bar", "show_screen_time_home", "show_screen_time_app", "show_wallpaper", "black_background",
             "show_search_box", "search_auto_open", "automatically_open_apps_in_search", "double_tap_to_lock",
-            "hide_screen_time_page", "show_hidden_apps_in_search", "show_quick_notes", "shuffle_on_unlock").forEach { put(it, "boolean") }
-        listOf("home_v_alignment", "home_alignment", "apps_alignment", "font").forEach { put(it, "string") }
+            "hide_screen_time_page", "show_hidden_apps_in_search", "show_quick_notes", "shuffle_on_unlock", "show_countdown", "show_life_clock").forEach { put(it, "boolean") }
+        listOf("home_v_alignment", "home_alignment", "apps_alignment", "font", "countdown_label", "life_country", "life_sex").forEach { put(it, "string") }
         listOf("theme", "night_mode").forEach { put(it, "int") }
+        put("countdown_at", "long")
+        put("life_birth", "long")
+        put("life_years", "float")
         listOf("widget_offset", "widget_height", "widget_width").forEach { put(it, "float") }
     }
     override suspend fun exportBackup(): String {
@@ -224,6 +273,7 @@ class PersonalRepositoryImpl @Inject constructor(
                 "boolean" -> { require(primitive.isBoolean); value.asBoolean }
                 "string" -> { require(primitive.isString && value.asString.length <= 200); value.asString }
                 "int" -> { require(primitive.isNumber && value.asDouble == value.asInt.toDouble()); value.asInt }
+                "long" -> { require(primitive.isNumber && value.asDouble == value.asLong.toDouble()); value.asLong }
                 else -> { require(primitive.isNumber && value.asFloat.isFinite()); value.asFloat }
             }
             when (key) {
@@ -233,6 +283,12 @@ class PersonalRepositoryImpl @Inject constructor(
                 "home_v_alignment" -> require((parsed as String) in setOf("Top", "Center", "Bottom"))
                 "widget_height", "widget_width" -> require((parsed as Float) in 1f..2000f)
                 "widget_offset" -> require((parsed as Float) in -2000f..2000f)
+                "countdown_label" -> require((parsed as String).length <= COUNTDOWN_LABEL_MAX_LENGTH)
+                "countdown_at" -> require((parsed as Long) in 1..COUNTDOWN_MAX_TARGET)
+                "life_birth" -> require((parsed as Long) in LifeProfile.MIN_BIRTH_EPOCH_DAY..java.time.LocalDate.now().toEpochDay())
+                "life_years" -> require((parsed as Float) in 1f..LifeProfile.MAX_LIFESPAN_YEARS)
+                "life_country" -> require((parsed as String).isEmpty() || parsed.matches(Regex("[A-Z]{3}")))
+                "life_sex" -> require((parsed as String) in Sex.entries.map { it.name })
             }
             key to parsed
         }
@@ -258,6 +314,7 @@ class PersonalRepositoryImpl @Inject constructor(
                 is Boolean -> p[booleanPreferencesKey(name)] = value
                 is String -> p[stringPreferencesKey(name)] = value
                 is Int -> p[intPreferencesKey(name)] = value
+                is Long -> p[longPreferencesKey(name)] = value
                 is Float -> p[floatPreferencesKey(name)] = value
             } }
             p[notesKey] = encodeNotes(restoredNotes)

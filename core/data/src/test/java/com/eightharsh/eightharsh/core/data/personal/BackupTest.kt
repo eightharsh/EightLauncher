@@ -45,6 +45,37 @@ class BackupTest {
         assertEquals(false, state.value[booleanPreferencesKey("first_time")])
         coVerify(exactly = 1) { apps.restoreBackup(emptyList()) }
     }
+    @Test fun `countdown survives export and restore`() = runBlocking {
+        state.value = preferencesOf(stringPreferencesKey("countdown_label") to "Trip", longPreferencesKey("countdown_at") to 1_900_000_000_000L, booleanPreferencesKey("show_countdown") to true)
+        coEvery { apps.getAllForBackup() } returns emptyList()
+        val exported = repo.exportBackup()
+        state.value = emptyPreferences()
+        repo.importBackup(exported)
+        assertEquals("Trip", state.value[stringPreferencesKey("countdown_label")])
+        assertEquals(1_900_000_000_000L, state.value[longPreferencesKey("countdown_at")])
+        assertEquals(true, state.value[booleanPreferencesKey("show_countdown")])
+    }
+    @Test fun `life clock survives export and restore`() = runBlocking {
+        state.value = preferencesOf(longPreferencesKey("life_birth") to 11_000L, stringPreferencesKey("life_country") to "IND",
+            stringPreferencesKey("life_sex") to "MALE", floatPreferencesKey("life_years") to 74.5f, booleanPreferencesKey("show_life_clock") to true)
+        coEvery { apps.getAllForBackup() } returns emptyList()
+        val exported = repo.exportBackup()
+        state.value = emptyPreferences()
+        repo.importBackup(exported)
+        assertEquals(11_000L, state.value[longPreferencesKey("life_birth")])
+        assertEquals("IND", state.value[stringPreferencesKey("life_country")])
+        assertEquals("MALE", state.value[stringPreferencesKey("life_sex")])
+        assertEquals(74.5f, state.value[floatPreferencesKey("life_years")])
+        assertEquals(true, state.value[booleanPreferencesKey("show_life_clock")])
+    }
+    @Test fun `unknown sex value is rejected`() = runBlocking {
+        try { repo.importBackup(backup("""{"life_sex":"ROBOT"}""")); fail("Should reject") } catch (_: IllegalArgumentException) { }
+        coVerify(exactly = 0) { apps.restoreBackup(any()) }
+    }
+    @Test fun `out of range countdown is rejected`() = runBlocking {
+        try { repo.importBackup(backup("""{"countdown_at":-1}""")); fail("Should reject") } catch (_: IllegalArgumentException) { }
+        coVerify(exactly = 0) { apps.restoreBackup(any()) }
+    }
     @Test fun `invalid alignment is rejected without modifying either store`() = runBlocking {
         val before = preferencesOf(intPreferencesKey("theme") to 13)
         state.value = before

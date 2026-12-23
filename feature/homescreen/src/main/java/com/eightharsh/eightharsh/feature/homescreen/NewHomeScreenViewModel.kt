@@ -10,6 +10,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eightharsh.eightharsh.core.domain.apps.GetFavoriteAppsUseCase
+import com.eightharsh.eightharsh.core.domain.personal.Countdown
+import com.eightharsh.eightharsh.core.domain.personal.LifeProfile
 import com.eightharsh.eightharsh.core.domain.repository.db.ScreenTimeRepository
 import com.eightharsh.eightharsh.core.domain.repository.settings.AppearanceRepository
 import com.eightharsh.eightharsh.core.domain.repository.settings.ClockRepository
@@ -130,6 +132,26 @@ class NewHomeScreenViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
+        )
+
+    // Countdown, only emitted while the user has it switched on
+    val countdown: StateFlow<Countdown?> = kotlinx.coroutines.flow.combine(
+        personalRepository.showCountdown, personalRepository.countdown
+    ) { show, countdown -> countdown.takeIf { show } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
+    // Life clock, only emitted while the user has it switched on
+    val lifeProfile: StateFlow<LifeProfile?> = kotlinx.coroutines.flow.combine(
+        personalRepository.showLifeClock, personalRepository.lifeProfile
+    ) { show, profile -> profile.takeIf { show } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
         )
 
     fun logException(e: Exception) {

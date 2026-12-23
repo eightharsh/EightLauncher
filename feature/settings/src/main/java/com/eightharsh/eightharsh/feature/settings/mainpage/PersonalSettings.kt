@@ -22,7 +22,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.eightharsh.eightharsh.core.domain.personal.Countdown
+import com.eightharsh.eightharsh.core.domain.personal.LifeProfile
 import com.eightharsh.eightharsh.core.domain.personal.PersonalRepository
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.eightharsh.eightharsh.core.ui.composables.SettingsSwitch
 import com.eightharsh.eightharsh.core.ui.composables.SettingsNavigationItem
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,6 +48,28 @@ class PersonalSettingsViewModel @Inject constructor(
 
     val showNotes = personal.showNotes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val shuffle = personal.shuffleOnUnlock.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val countdown = personal.countdown.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val showCountdown = personal.showCountdown.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    fun showCountdown(value: Boolean) { viewModelScope.launch { personal.setShowCountdown(value) } }
+    fun saveCountdown(value: Countdown) { viewModelScope.launch {
+        personal.setCountdown(value)
+        personal.setShowCountdown(true)
+    } }
+    fun removeCountdown() { viewModelScope.launch {
+        personal.setCountdown(null)
+        personal.setShowCountdown(false)
+    } }
+    val lifeProfile = personal.lifeProfile.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val showLifeClock = personal.showLifeClock.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    fun showLifeClock(value: Boolean) { viewModelScope.launch { personal.setShowLifeClock(value) } }
+    fun saveLifeProfile(value: LifeProfile) { viewModelScope.launch {
+        personal.setLifeProfile(value)
+        personal.setShowLifeClock(true)
+    } }
+    fun removeLifeProfile() { viewModelScope.launch {
+        personal.setLifeProfile(null)
+        personal.setShowLifeClock(false)
+    } }
     fun notes(value: Boolean) { viewModelScope.launch { personal.setShowNotes(value) } }
     fun shuffle(value: Boolean) { viewModelScope.launch { personal.setShuffleOnUnlock(value) } }
     suspend fun export() = personal.exportBackup()
@@ -56,7 +81,55 @@ class PersonalSettingsViewModel @Inject constructor(
 fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     val notes by viewModel.showNotes.collectAsState()
     val shuffle by viewModel.shuffle.collectAsState()
-    SettingsSwitch(label = "Home-screen notes & tasks", checked = notes, isTopOfGroup = true, onCheckedChange = viewModel::notes)
+    val countdown by viewModel.countdown.collectAsState()
+    val showCountdown by viewModel.showCountdown.collectAsState()
+    var editCountdown by rememberSaveable { mutableStateOf(false) }
+    SettingsSwitch(label = "Notes & tasks on Home", checked = notes, isTopOfGroup = true, onCheckedChange = viewModel::notes)
+    SettingsSwitch(
+        label = "Countdown on Home",
+        checked = showCountdown && countdown != null,
+        onCheckedChange = { on -> if (on && countdown == null) editCountdown = true else viewModel.showCountdown(on) }
+    )
+    SettingsNavigationItem(
+        label = countdown?.let { c ->
+            val date = java.text.SimpleDateFormat(
+                android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"),
+                java.util.Locale.getDefault()
+            ).format(Date(c.targetAt))
+            if (c.label.isBlank()) "Countdown · $date" else "Countdown · ${c.label}, $date"
+        } ?: "Set countdown date",
+        diagonalArrow = false,
+        onClick = { editCountdown = true }
+    )
+    val lifeProfile by viewModel.lifeProfile.collectAsState()
+    val showLifeClock by viewModel.showLifeClock.collectAsState()
+    var editLife by rememberSaveable { mutableStateOf(false) }
+    SettingsSwitch(
+        label = "Life clock on Home",
+        checked = showLifeClock && lifeProfile != null,
+        onCheckedChange = { on -> if (on && lifeProfile == null) editLife = true else viewModel.showLifeClock(on) }
+    )
+    SettingsNavigationItem(
+        label = lifeProfile?.let { "Life clock · ${"%.1f".format(it.lifespanYears)} years" } ?: "Set up life clock",
+        diagonalArrow = false,
+        onClick = { editLife = true }
+    )
+    if (editLife) {
+        LifeClockSheet(
+            current = lifeProfile,
+            onSave = viewModel::saveLifeProfile,
+            onRemove = viewModel::removeLifeProfile,
+            onDismiss = { editLife = false }
+        )
+    }
+    if (editCountdown) {
+        CountdownSheet(
+            current = countdown,
+            onSave = viewModel::saveCountdown,
+            onRemove = viewModel::removeCountdown,
+            onDismiss = { editCountdown = false }
+        )
+    }
     SettingsSwitch(label = "Shuffle favorites on unlock", checked = shuffle, onCheckedChange = viewModel::shuffle)
     val focus by viewModel.focus.collectAsState(initial = null)
     var showFocus by remember { mutableStateOf(false) }
