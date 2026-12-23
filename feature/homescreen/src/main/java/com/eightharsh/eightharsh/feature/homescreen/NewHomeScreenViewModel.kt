@@ -158,6 +158,18 @@ class NewHomeScreenViewModel @Inject constructor(
             initialValue = null
         )
 
+    // Calendar: today's date follows the clock, so the highlight moves at midnight and the month turns on the 1st
+    val showCalendar: StateFlow<Boolean> = personalRepository.showCalendar
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val today: StateFlow<java.time.LocalDate> = timeTicksFlow()
+        .map { java.time.LocalDate.now() }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), java.time.LocalDate.now())
+    /** The countdown's day (the exam), marked on the calendar when it falls in the month shown. */
+    val markedDay: StateFlow<java.time.LocalDate?> = personalRepository.countdown
+        .map { c -> c?.let { java.time.Instant.ofEpochMilli(it.targetAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     // Life clock, only emitted while the user has it switched on
     val lifeProfile: StateFlow<LifeProfile?> = kotlinx.coroutines.flow.combine(
         personalRepository.showLifeClock, personalRepository.lifeProfile

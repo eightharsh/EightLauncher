@@ -1,5 +1,9 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.AlarmClock
@@ -126,6 +130,14 @@ fun HomeScreen(
         }
     }
 
+    val showCalendar by homeViewModel.showCalendar.collectAsState()
+    val density = LocalDensity.current
+    // Height of the top-right corner (countdown, life clock), including the status bar; 0 when hidden
+    var measuredCorner by remember { mutableIntStateOf(0) }
+    val cornerHeight = if (countdown == null && lifeProfile == null) 0 else measuredCorner
+    val today by homeViewModel.today.collectAsState()
+    val markedDay by homeViewModel.markedDay.collectAsState()
+
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             state = scrollState,
@@ -136,9 +148,10 @@ fun HomeScreen(
                 .padding(30.dp, 0.dp)
                 .nestedScroll(nestedScrollConnection)
         ) {
-            //Top padding
+            //Top padding: always clear of the countdown/life clock corner, even with Home set to Top
             item {
-                Spacer(Modifier.height(90.dp))
+                val cornerClearance = with(density) { cornerHeight.toDp() } + 16.dp
+                Spacer(Modifier.height(if (cornerHeight > 0) maxOf(90.dp, cornerClearance) else 90.dp))
             }
 
             //Clock
@@ -221,6 +234,30 @@ fun HomeScreen(
                 widget()
             }
 
+            // This month, under the clock and above notes and favourites, so it moves with the Home alignment
+            if (showCalendar) {
+                item(key = "calendar") {
+                    HomeCalendar(
+                        today = today,
+                        markedDay = markedDay,
+                        onClick = {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_MAIN).apply {
+                                    addCategory(Intent.CATEGORY_APP_CALENDAR)
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                })
+                            } catch (e: Exception) {
+                                homeViewModel.logException(e)
+                            }
+                        },
+                        color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
+                        shadow = showWallpaper,
+                        alignment = homeAlignment,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+            }
+
             item(key = "quick-notes") { QuickNotes(alignment = homeAlignment) }
 
             //Apps
@@ -280,6 +317,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .onSizeChanged { measuredCorner = it.height }
                     .statusBarsPadding()
                     .padding(top = 12.dp, end = 30.dp)
                     .widthIn(max = 240.dp)

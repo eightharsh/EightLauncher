@@ -31,6 +31,7 @@ class PersonalRepositoryImpl @Inject constructor(
     private val countdownLabel = stringPreferencesKey("countdown_label")
     private val countdownAt = longPreferencesKey("countdown_at")
     private val showCountdownKey = booleanPreferencesKey("show_countdown")
+    private val showCalendarKey = booleanPreferencesKey("show_calendar")
     private val lifeBirth = longPreferencesKey("life_birth")
     private val lifeCountry = stringPreferencesKey("life_country")
     private val lifeSex = stringPreferencesKey("life_sex")
@@ -120,6 +121,8 @@ class PersonalRepositoryImpl @Inject constructor(
         }
     }
     override suspend fun setShowCountdown(value: Boolean) { store.edit { it[showCountdownKey] = value } }
+    override val showCalendar = store.data.map { it[showCalendarKey] ?: false }.distinctUntilChanged()
+    override suspend fun setShowCalendar(value: Boolean) { store.edit { it[showCalendarKey] = value } }
 
     override val lifeProfile = store.data.map { p ->
         val birth = p[lifeBirth] ?: return@map null
@@ -266,7 +269,7 @@ class PersonalRepositoryImpl @Inject constructor(
         listOf("haptic_feedback", "hidden_private_space", "twelve_hour_clock", "show_clock", "big_clock", "show_date",
             "show_status_bar", "show_screen_time_home", "show_screen_time_app", "show_wallpaper", "black_background",
             "show_search_box", "search_auto_open", "automatically_open_apps_in_search", "double_tap_to_lock",
-            "hide_screen_time_page", "show_hidden_apps_in_search", "show_quick_notes", "shuffle_on_unlock", "show_countdown", "show_life_clock").forEach { put(it, "boolean") }
+            "hide_screen_time_page", "show_hidden_apps_in_search", "show_quick_notes", "shuffle_on_unlock", "show_countdown", "show_life_clock", "show_calendar").forEach { put(it, "boolean") }
         listOf("home_v_alignment", "home_alignment", "apps_alignment", "font", "countdown_label", "life_country", "life_sex").forEach { put(it, "string") }
         listOf("theme", "night_mode").forEach { put(it, "int") }
         put("countdown_at", "long")

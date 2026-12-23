@@ -83,6 +83,14 @@ class BackupTest {
         assertFalse(groups.showAll)
         assertFalse(groups.showOther)
     }
+    @Test fun `calendar switch survives export and restore`() = runBlocking {
+        coEvery { apps.getAllForBackup() } returns emptyList()
+        repo.setShowCalendar(true)
+        val exported = repo.exportBackup()
+        repo.setShowCalendar(false)
+        repo.importBackup(exported)
+        assertTrue(repo.showCalendar.first())
+    }
     @Test fun `backup without app groups clears them`() = runBlocking {
         repo.updateAppGroups { it.add("study", "Study") }
         repo.importBackup(backup())

@@ -26,6 +26,9 @@ interface PersonalRepository {
     suspend fun setCountdown(countdown: Countdown?)
     suspend fun setShowCountdown(value: Boolean)
 
+    val showCalendar: Flow<Boolean>
+    suspend fun setShowCalendar(value: Boolean)
+
     val lifeProfile: Flow<LifeProfile?>
     val showLifeClock: Flow<Boolean>
     suspend fun setLifeProfile(profile: LifeProfile?)

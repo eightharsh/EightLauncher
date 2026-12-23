@@ -49,6 +49,7 @@ class PersonalSettingsViewModel @Inject constructor(
     suspend fun stopFocus() = personal.stopFocus()
 
     val showNotes = personal.showNotes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val showCalendar = personal.showCalendar.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val shuffle = personal.shuffleOnUnlock.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val countdown = personal.countdown.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val showCountdown = personal.showCountdown.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -85,6 +86,7 @@ class PersonalSettingsViewModel @Inject constructor(
     fun setShowOtherTab(show: Boolean) = groups { it.copy(showOther = show) }
     fun setGroupMembers(id: String, packages: Set<String>) = groups { it.setMembers(id, packages) }
     fun notes(value: Boolean) { viewModelScope.launch { personal.setShowNotes(value) } }
+    fun calendar(value: Boolean) { viewModelScope.launch { personal.setShowCalendar(value) } }
     fun shuffle(value: Boolean) { viewModelScope.launch { personal.setShuffleOnUnlock(value) } }
     suspend fun export() = personal.exportBackup()
     suspend fun restore(json: String) = personal.importBackup(json)
@@ -92,12 +94,18 @@ class PersonalSettingsViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotesOnHomeSetting(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
+fun HomeExtrasSetting(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     val notes by viewModel.showNotes.collectAsState()
+    val calendar by viewModel.showCalendar.collectAsState()
+    SettingsSwitch(
+        label = "Calendar on Home",
+        checked = calendar,
+        isTopOfGroup = true,
+        onCheckedChange = viewModel::calendar
+    )
     SettingsSwitch(
         label = "Notes & tasks on Home",
         checked = notes,
-        isTopOfGroup = true,
         isBottomOfGroup = true,
         onCheckedChange = viewModel::notes
     )

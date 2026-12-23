@@ -216,7 +216,7 @@ fun MainSettingsPage(
                 SettingsSmallSpacer()
             }
 
-            item(key = "notes_on_home") { NotesOnHomeSetting() }
+            item(key = "home_extras") { HomeExtrasSetting() }
 
             item(key = "notes_group_spacer") {
                 SettingsSmallSpacer()
