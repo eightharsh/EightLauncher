@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +43,22 @@ fun AppsList(
     val appsListAlignment by appsListViewModel.appsAlignment.collectAsState(initial = DefaultSettingsUi.APPS_ALIGNMENT)
     val showWallpaper by appsListViewModel.showWallpaper.collectAsState(initial = false)
     val sections by appsListViewModel.appSections.collectAsState()
+    val openGroupId by appsListViewModel.openGroupId.collectAsState()
+    val itemColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
+    val countColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary
+    val countAlpha = if (showWallpaper) 1f else 0.5f
+
+    // Flat list while searching or without groups; otherwise group names, or the apps of the entered group.
+    val flat = sections.singleOrNull()?.id == ""
+    val openSection = sections.firstOrNull { it.id == openGroupId }.takeUnless { flat }
+    val visibleApps = when {
+        flat -> sections.single().items
+        openSection != null -> openSection.items
+        else -> emptyList()
+    }
+
+    // Back leaves the group first, before the pager's own back handling
+    BackHandler(enabled = openSection != null) { appsListViewModel.closeGroup() }
 
     Box(
         modifier
@@ -61,21 +78,35 @@ fun AppsList(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            sections.forEach { section ->
-                if (section.id.isNotEmpty()) {
-                    item(key = "section-${section.id}") {
-                        AppSectionHeader(
-                            name = section.name,
-                            count = section.items.size,
-                            collapsed = section.collapsed,
-                            color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
-                            shadow = showWallpaper,
-                            onClick = { appsListViewModel.toggleSection(section.id) }
-                        )
-                    }
+            if (!flat && openSection == null) {
+                items(sections, key = { "group-${it.id}" }) { section ->
+                    HomeScreenItem(
+                        appName = section.name,
+                        screenTime = section.items.size.toString(),
+                        onAppClick = { appsListViewModel.openGroup(section.id) },
+                        onAppLongClick = {},
+                        showScreenTime = true,
+                        alignment = appsListAlignment,
+                        shadow = showWallpaper,
+                        color = itemColor,
+                        screenTimeColor = countColor,
+                        screenTimeAlpha = countAlpha
+                    )
                 }
-                if (section.collapsed) return@forEach
-                items(section.items, key = { item -> item.app.packageName }) { item ->
+            }
+
+            if (openSection != null) {
+                item(key = "group-header") {
+                    AppGroupHeader(
+                        name = openSection.name,
+                        color = itemColor,
+                        shadow = showWallpaper,
+                        onBack = appsListViewModel::closeGroup
+                    )
+                }
+            }
+
+            items(visibleApps, key = { item -> item.app.packageName }) { item ->
                 HomeScreenItem(
                     appName = item.app.displayName,
                     screenTime = item.formattedTime,
@@ -89,7 +120,6 @@ fun AppsList(
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeAlpha = if (showWallpaper) 1f else 0.5f
                 )
-                }
             }
 
             item {

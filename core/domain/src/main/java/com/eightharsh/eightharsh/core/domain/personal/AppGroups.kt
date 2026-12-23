@@ -11,7 +11,7 @@ data class AppGroup(val id: String, val name: String, val collapsed: Boolean = f
     }
 }
 
-/** One section of the app list: a user group, or "Other" for everything not placed in a group. */
+/** One group of the app list: a user group, or "Other" for everything not placed in a group. */
 data class AppSection<T>(val id: String, val name: String, val collapsed: Boolean, val items: List<T>)
 
 /**

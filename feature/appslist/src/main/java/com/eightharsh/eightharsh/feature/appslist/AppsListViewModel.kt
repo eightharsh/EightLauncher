@@ -71,6 +71,8 @@ class AppsListViewModel @Inject constructor(
         if (!_searchExpanded.value) {
             _searchText.value = ""
         }
+        // Leaving or entering search starts again from the group names
+        _openGroupId.value = null
     }
 
     // Apps
@@ -139,6 +141,7 @@ class AppsListViewModel @Inject constructor(
     /**
      * The list split into the user's groups, with Other last. While searching, or before any group exists,
      * it is one untitled section so the list behaves exactly as before.
+     * Groups work like folders: the list shows group names, and [openGroupId] is the one currently entered.
      */
     val appSections: StateFlow<List<AppSection<AppListItem>>> = combine(
         appListItems,
@@ -153,7 +156,8 @@ class AppsListViewModel @Inject constructor(
         initialValue = emptyList()
     )
 
-    fun toggleSection(id: String) {
-        viewModelScope.launch { personalRepository.updateAppGroups { it.toggleCollapsed(id) } }
-    }
+    private val _openGroupId = MutableStateFlow<String?>(null)
+    val openGroupId: StateFlow<String?> = _openGroupId.asStateFlow()
+    fun openGroup(id: String) { _openGroupId.value = id }
+    fun closeGroup() { _openGroupId.value = null }
 }
