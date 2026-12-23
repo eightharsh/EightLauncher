@@ -11,6 +11,7 @@ sealed class AppActionType {
     object Hide : AppActionType()
     object AppInfo : AppActionType()
     object AddChallenge : AppActionType()
+    object MoveToGroup : AppActionType()
 }
 
 class GetAppActionsUseCase @Inject constructor(
@@ -27,6 +28,7 @@ class GetAppActionsUseCase @Inject constructor(
             buildList {
                 add(AppActionType.Uninstall)
                 add(AppActionType.ToggleFavorite(isFavorite))
+                add(AppActionType.MoveToGroup)
                 add(AppActionType.Hide)
                 add(AppActionType.AppInfo)
                 if (!hasChallenge) {

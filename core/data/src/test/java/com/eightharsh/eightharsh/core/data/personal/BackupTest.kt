@@ -8,6 +8,7 @@ import com.eightharsh.eightharsh.core.data.entity.ModifiedAppEntity
 import com.google.gson.JsonParser
 import io.mockk.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -67,6 +68,22 @@ class BackupTest {
         assertEquals("MALE", state.value[stringPreferencesKey("life_sex")])
         assertEquals(74.5f, state.value[floatPreferencesKey("life_years")])
         assertEquals(true, state.value[booleanPreferencesKey("show_life_clock")])
+    }
+    @Test fun `app groups survive export and restore`() = runBlocking {
+        coEvery { apps.getAllForBackup() } returns emptyList()
+        repo.updateAppGroups { it.add("study", "Study").assign("com.classroom", "study").toggleCollapsed("other") }
+        val exported = repo.exportBackup()
+        repo.updateAppGroups { com.eightharsh.eightharsh.core.domain.personal.AppGroups() }
+        repo.importBackup(exported)
+        val groups = repo.appGroups.first()
+        assertEquals(listOf("Study"), groups.groups.map { it.name })
+        assertEquals("study", groups.groupOf("com.classroom"))
+        assertTrue(groups.otherCollapsed)
+    }
+    @Test fun `backup without app groups clears them`() = runBlocking {
+        repo.updateAppGroups { it.add("study", "Study") }
+        repo.importBackup(backup())
+        assertTrue(repo.appGroups.first().isEmpty)
     }
     @Test fun `unknown sex value is rejected`() = runBlocking {
         try { repo.importBackup(backup("""{"life_sex":"ROBOT"}""")); fail("Should reject") } catch (_: IllegalArgumentException) { }

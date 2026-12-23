@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.eightharsh.eightharsh.core.domain.personal.AppGroups
 import com.eightharsh.eightharsh.core.domain.personal.Countdown
 import com.eightharsh.eightharsh.core.domain.personal.LifeProfile
 import com.eightharsh.eightharsh.core.domain.personal.PersonalRepository
@@ -70,6 +71,15 @@ class PersonalSettingsViewModel @Inject constructor(
         personal.setLifeProfile(null)
         personal.setShowLifeClock(false)
     } }
+    val appGroups = personal.appGroups.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppGroups())
+    private fun groups(transform: (AppGroups) -> AppGroups) {
+        viewModelScope.launch { runCatching { personal.updateAppGroups(transform) } }
+    }
+    fun addGroup(name: String) = groups { it.add(java.util.UUID.randomUUID().toString(), name) }
+    fun renameGroup(id: String, name: String) = groups { it.rename(id, name) }
+    fun deleteGroup(id: String) = groups { it.delete(id) }
+    fun moveGroup(id: String, delta: Int) = groups { it.move(id, delta) }
+    fun setGroupMembers(id: String, packages: Set<String>) = groups { it.setMembers(id, packages) }
     fun notes(value: Boolean) { viewModelScope.launch { personal.setShowNotes(value) } }
     fun shuffle(value: Boolean) { viewModelScope.launch { personal.setShuffleOnUnlock(value) } }
     suspend fun export() = personal.exportBackup()
@@ -120,6 +130,30 @@ fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
             onSave = viewModel::saveLifeProfile,
             onRemove = viewModel::removeLifeProfile,
             onDismiss = { editLife = false }
+        )
+    }
+    val appGroups by viewModel.appGroups.collectAsState()
+    var editGroups by rememberSaveable { mutableStateOf(false) }
+    SettingsNavigationItem(
+        label = when (appGroups.groups.size) {
+            0 -> "App groups"
+            1 -> "App groups · 1 group"
+            else -> "App groups · ${appGroups.groups.size} groups"
+        },
+        diagonalArrow = false,
+        onClick = { editGroups = true }
+    )
+    if (editGroups) {
+        val apps by viewModel.apps.collectAsState(initial = emptyList())
+        AppGroupsSheet(
+            groups = appGroups,
+            apps = apps,
+            onAdd = viewModel::addGroup,
+            onRename = viewModel::renameGroup,
+            onDelete = viewModel::deleteGroup,
+            onMove = viewModel::moveGroup,
+            onSetMembers = viewModel::setGroupMembers,
+            onDismiss = { editGroups = false }
         )
     }
     if (editCountdown) {

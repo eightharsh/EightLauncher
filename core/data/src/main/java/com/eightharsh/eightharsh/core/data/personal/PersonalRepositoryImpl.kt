@@ -37,6 +37,7 @@ class PersonalRepositoryImpl @Inject constructor(
     private val lifeYears = floatPreferencesKey("life_years")
     private val showLifeKey = booleanPreferencesKey("show_life_clock")
     private val pauseAttemptsKey = stringPreferencesKey("pause_attempts")
+    private val appGroupsKey = stringPreferencesKey("app_groups")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val focusSession = store.data.map { preferences ->
@@ -140,6 +141,17 @@ class PersonalRepositoryImpl @Inject constructor(
         }
     }
     override suspend fun setShowLifeClock(value: Boolean) { store.edit { it[showLifeKey] = value } }
+
+    override val appGroups = store.data.map { p ->
+        runCatching { decodeAppGroups(p[appGroupsKey] ?: "{}") }.getOrDefault(AppGroups())
+    }.distinctUntilChanged()
+
+    override suspend fun updateAppGroups(transform: (AppGroups) -> AppGroups) {
+        store.edit { p ->
+            val current = runCatching { decodeAppGroups(p[appGroupsKey] ?: "{}") }.getOrDefault(AppGroups())
+            p[appGroupsKey] = encodeAppGroups(transform(current))
+        }
+    }
 
     override suspend fun recordPauseAttempt(packageName: String): Int {
         val today = java.time.LocalDate.now().toString()
@@ -272,6 +284,7 @@ class PersonalRepositoryImpl @Inject constructor(
             addProperty("version", 1)
             add("settings", settings)
             add("notes", JsonParser.parseString(encodeNotes(notes.first())))
+            add("appGroups", JsonParser.parseString(encodeAppGroups(appGroups.first())))
             add("apps", JsonArray().apply {
                 apps.getAllForBackup().forEach { app -> add(JsonObject().apply {
                     addProperty("packageId", app.packageId)
@@ -287,6 +300,8 @@ class PersonalRepositoryImpl @Inject constructor(
         val root = JsonParser.parseString(json).asJsonObject
         require(root["format"]?.asString == "eightharsh-backup" && root["version"]?.asInt == 1) { "Unsupported backup format" }
         val restoredNotes = decodeNotes(root["notes"].toString())
+        // Optional: backups made before app groups existed simply have none.
+        val restoredGroups = root["appGroups"]?.takeUnless { it.isJsonNull }?.let { decodeAppGroups(it.toString()) }
         val settings = root["settings"].asJsonObject
         val validatedSettings = settings.entrySet().associate { (key, value) ->
             val type = requireNotNull(schema[key]) { "Unknown setting: $key" }
@@ -340,6 +355,7 @@ class PersonalRepositoryImpl @Inject constructor(
                 is Float -> p[floatPreferencesKey(name)] = value
             } }
             p[notesKey] = encodeNotes(restoredNotes)
+            if (restoredGroups != null) p[appGroupsKey] = encodeAppGroups(restoredGroups) else p.remove(appGroupsKey)
             p.remove(orderKey)
         }
         oldNotes.forEach { WorkManager.getInstance(context).cancelUniqueWork("note-${it.id}") }
@@ -366,4 +382,31 @@ internal fun decodeNotes(json: String): List<QuickNote> {
         require(due == null || due in 1..4102444800000L)
         QuickNote(id, text, obj["done"]?.asBoolean ?: false, due, obj["notified"]?.asBoolean ?: false, obj["pinned"]?.asBoolean ?: false)
     }.also { list -> require(list.map { it.id }.distinct().size == list.size) }
+}
+
+internal fun encodeAppGroups(groups: AppGroups): String = JsonObject().apply {
+    add("groups", JsonArray().apply {
+        groups.groups.forEach { g -> add(JsonObject().apply {
+            addProperty("id", g.id); addProperty("name", g.name); addProperty("collapsed", g.collapsed)
+        }) }
+    })
+    add("assignments", JsonObject().apply { groups.assignments.forEach { (pkg, id) -> addProperty(pkg, id) } })
+    addProperty("otherCollapsed", groups.otherCollapsed)
+}.toString()
+
+internal fun decodeAppGroups(json: String): AppGroups {
+    require(json.length <= 500_000)
+    val obj = JsonParser.parseString(json).asJsonObject
+    val groups = obj["groups"]?.asJsonArray?.map { item ->
+        val g = item.asJsonObject
+        AppGroup(g["id"].asString, g["name"].asString, g["collapsed"]?.asBoolean ?: false)
+    }.orEmpty()
+    val assignments = obj["assignments"]?.asJsonObject?.entrySet()?.associate { (pkg, id) ->
+        require(pkg.matches(Regex("[A-Za-z0-9_.]{1,255}")))
+        pkg to id.asString
+    }.orEmpty()
+    require(assignments.size <= 10_000)
+    // Drop assignments that point at groups which no longer exist.
+    val ids = groups.mapTo(mutableSetOf()) { it.id }
+    return AppGroups(groups, assignments.filterValues { it in ids }, obj["otherCollapsed"]?.asBoolean ?: false)
 }

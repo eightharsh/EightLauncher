@@ -38,6 +38,7 @@ import com.eightharsh.eightharsh.feature.workapps.WorkApps
 import com.eightharsh.eightharsh.privatespace.PrivateSpace
 import com.eightharsh.eightharsh.screens.AppsListTabScreen
 import com.eightharsh.eightharsh.screens.HomeWidgetSlot
+import com.eightharsh.eightharsh.screens.MoveToGroupDialog
 import com.eightharsh.eightharsh.screens.OpenChallengeOverlay
 import kotlinx.coroutines.launch
 
@@ -220,6 +221,20 @@ fun MainPagerScreen(
 
     // Single Parent-level Bottom Sheet
     ParentBottomSheetOverlay(viewModel = viewModel)
+
+    // Move to group (from the long-press menu)
+    val groupPickerApp by viewModel.groupPickerApp.collectAsState()
+    val appGroups by viewModel.appGroups.collectAsState(initial = com.eightharsh.eightharsh.core.domain.personal.AppGroups())
+    groupPickerApp?.let { app ->
+        MoveToGroupDialog(
+            appName = app.displayName,
+            groups = appGroups,
+            currentGroupId = appGroups.groupOf(app.packageName),
+            onMove = { viewModel.moveToGroup(app.packageName, it) },
+            onCreate = { viewModel.createGroupAndMove(it, app.packageName) },
+            onDismiss = viewModel::dismissGroupPicker
+        )
+    }
 
     // Open Challenge
     OpenChallengeOverlay(

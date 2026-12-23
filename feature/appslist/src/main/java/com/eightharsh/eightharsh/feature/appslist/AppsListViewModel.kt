@@ -16,7 +16,9 @@ import com.eightharsh.eightharsh.core.domain.search.SearchAppsUseCase
 import com.eightharsh.eightharsh.core.model.InstalledApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import com.eightharsh.eightharsh.core.domain.personal.AppSection
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import java.text.SimpleDateFormat
@@ -36,7 +38,7 @@ class AppsListViewModel @Inject constructor(
     screenTimeSettingsRepository: ScreenTimeSettingsRepository,
     searchAppsUseCase: SearchAppsUseCase,
     screenTimeRepository: ScreenTimeRepository,
-    personalRepository: com.eightharsh.eightharsh.core.domain.personal.PersonalRepository,
+    private val personalRepository: com.eightharsh.eightharsh.core.domain.personal.PersonalRepository,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context
 ) : ViewModel() {
     // Settings
@@ -133,4 +135,25 @@ class AppsListViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
+
+    /**
+     * The list split into the user's groups, with Other last. While searching, or before any group exists,
+     * it is one untitled section so the list behaves exactly as before.
+     */
+    val appSections: StateFlow<List<AppSection<AppListItem>>> = combine(
+        appListItems,
+        personalRepository.appGroups,
+        _searchText
+    ) { items, groups, query ->
+        if (query.isNotBlank() || groups.isEmpty) listOf(AppSection("", "", false, items))
+        else groups.sections(items) { it.app.packageName }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    fun toggleSection(id: String) {
+        viewModelScope.launch { personalRepository.updateAppGroups { it.toggleCollapsed(id) } }
+    }
 }

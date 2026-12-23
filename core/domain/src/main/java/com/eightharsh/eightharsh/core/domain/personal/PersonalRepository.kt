@@ -31,6 +31,10 @@ interface PersonalRepository {
     suspend fun setLifeProfile(profile: LifeProfile?)
     suspend fun setShowLifeClock(value: Boolean)
 
+    val appGroups: Flow<AppGroups>
+    /** Applies [transform] to the saved groups atomically; invalid results are rejected and nothing changes. */
+    suspend fun updateAppGroups(transform: (AppGroups) -> AppGroups)
+
     /** Counts an attempt to open a paused app today and returns today's count for it, including this one. */
     suspend fun recordPauseAttempt(packageName: String): Int
 

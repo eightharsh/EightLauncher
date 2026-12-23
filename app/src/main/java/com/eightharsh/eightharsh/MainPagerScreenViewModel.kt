@@ -269,6 +269,27 @@ class MainPagerScreenViewModel @Inject constructor(
         _showBottomSheet.value = visibility
     }
 
+    // App groups: the long-press "Move to group" picker
+    val appGroups = personalRepository.appGroups
+    private val _groupPickerApp = MutableStateFlow<InstalledApp?>(null)
+    val groupPickerApp: StateFlow<InstalledApp?> = _groupPickerApp.asStateFlow()
+    fun dismissGroupPicker() { _groupPickerApp.value = null }
+
+    fun moveToGroup(packageName: String, groupId: String?) {
+        viewModelScope.launch {
+            runCatching { personalRepository.updateAppGroups { it.assign(packageName, groupId) } }
+            _groupPickerApp.value = null
+        }
+    }
+
+    fun createGroupAndMove(name: String, packageName: String) {
+        viewModelScope.launch {
+            val id = java.util.UUID.randomUUID().toString()
+            runCatching { personalRepository.updateAppGroups { it.add(id, name).assign(packageName, id) } }
+            _groupPickerApp.value = null
+        }
+    }
+
     private val _bottomSheetApp = MutableStateFlow<InstalledApp?>(null)
     val bottomSheetApp: StateFlow<InstalledApp?> = _bottomSheetApp.asStateFlow()
     fun setBottomSheetApp(app: InstalledApp?) {
@@ -317,6 +338,14 @@ class MainPagerScreenViewModel @Inject constructor(
                         labelRes = R.string.app_info,
                         onClick = { clickedApp ->
                             openAppDetailsUseCase(clickedApp)
+                            _showBottomSheet.value = false
+                        }
+                    )
+                    AppActionType.MoveToGroup -> AppAction(
+                        label = "Move to group…",
+                        isVisible = { it.isMainUserApp() },
+                        onClick = { clickedApp ->
+                            _groupPickerApp.value = clickedApp
                             _showBottomSheet.value = false
                         }
                     )

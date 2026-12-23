@@ -41,7 +41,7 @@ fun AppsList(
     val showScreenTimeApp by appsListViewModel.showScreenTimeApp.collectAsState(initial = DefaultSettings.SHOW_SCREEN_TIME_APP)
     val appsListAlignment by appsListViewModel.appsAlignment.collectAsState(initial = DefaultSettingsUi.APPS_ALIGNMENT)
     val showWallpaper by appsListViewModel.showWallpaper.collectAsState(initial = false)
-    val appListItems by appsListViewModel.appListItems.collectAsState()
+    val sections by appsListViewModel.appSections.collectAsState()
 
     Box(
         modifier
@@ -61,7 +61,21 @@ fun AppsList(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            items(appListItems, key = { item -> item.app.packageName }) { item ->
+            sections.forEach { section ->
+                if (section.id.isNotEmpty()) {
+                    item(key = "section-${section.id}") {
+                        AppSectionHeader(
+                            name = section.name,
+                            count = section.items.size,
+                            collapsed = section.collapsed,
+                            color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
+                            shadow = showWallpaper,
+                            onClick = { appsListViewModel.toggleSection(section.id) }
+                        )
+                    }
+                }
+                if (section.collapsed) return@forEach
+                items(section.items, key = { item -> item.app.packageName }) { item ->
                 HomeScreenItem(
                     appName = item.app.displayName,
                     screenTime = item.formattedTime,
@@ -75,6 +89,7 @@ fun AppsList(
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeAlpha = if (showWallpaper) 1f else 0.5f
                 )
+                }
             }
 
             item {

@@ -1,0 +1,47 @@
+package com.eightharsh.eightharsh.core.domain.personal
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AppGroupsTest {
+    private val base = AppGroups().add("study", "Study").add("social", "Social")
+
+    @Test fun `unassigned apps fall into Other which is last`() {
+        val groups = base.assign("classroom", "study")
+        val sections = groups.sections(listOf("amazon", "classroom", "insta")) { it }
+        assertEquals(listOf("study", "social", OTHER_GROUP_ID), sections.map { it.id })
+        assertEquals(listOf("classroom"), sections[0].items)
+        assertEquals(emptyList<String>(), sections[1].items)
+        assertEquals(listOf("amazon", "insta"), sections[2].items)
+    }
+    @Test fun `deleting a group returns its apps to Other`() {
+        val groups = base.assign("insta", "social").delete("social")
+        assertNull(groups.groupOf("insta"))
+        assertFalse(groups.assignments.containsKey("insta"))
+    }
+    @Test fun `move reorders and ignores out of range`() {
+        assertEquals(listOf("social", "study"), base.move("social", -1).groups.map { it.id })
+        assertEquals(base, base.move("study", -1))
+    }
+    @Test fun `collapse toggles per group and for Other`() {
+        val groups = base.toggleCollapsed("social").toggleCollapsed(OTHER_GROUP_ID)
+        assertTrue(groups.groups.first { it.id == "social" }.collapsed)
+        assertTrue(groups.otherCollapsed)
+    }
+    @Test fun `set members replaces exactly that group`() {
+        val groups = base.assign("a", "study").assign("b", "study").assign("c", "social").setMembers("study", setOf("b", "d"))
+        assertNull(groups.groupOf("a"))
+        assertEquals("study", groups.groupOf("b"))
+        assertEquals("study", groups.groupOf("d"))
+        assertEquals("social", groups.groupOf("c"))
+    }
+    @Test fun `assigning to Other or an unknown group clears it`() {
+        assertNull(base.assign("a", "study").assign("a", OTHER_GROUP_ID).groupOf("a"))
+        assertNull(base.assign("a", "missing").groupOf("a"))
+    }
+    @Test fun `invalid groups are rejected`() {
+        assertThrows(IllegalArgumentException::class.java) { base.add("x", " ") }
+        assertThrows(IllegalArgumentException::class.java) { base.add("study", "Again") }
+        assertThrows(IllegalArgumentException::class.java) { base.add(OTHER_GROUP_ID, "Other") }
+    }
+}
