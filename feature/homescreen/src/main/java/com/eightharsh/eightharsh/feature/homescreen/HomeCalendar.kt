@@ -50,6 +50,9 @@ private val CellHeight = 34.dp
 // with the app names above and below it.
 private val EdgeNudge = 10.dp
 
+private const val UPCOMING_ALPHA = 0.75f
+private const val PAST_ALPHA = 0.35f
+
 /**
  * This month as a quiet text grid. Days already gone fade back, today is bold with a short line under it
  * (the same line as the selected tab and the life clock), and [markedDay] — the countdown's day — gets a dot.
@@ -154,7 +157,14 @@ private fun DayCell(
             color = color,
             style = style,
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-            modifier = Modifier.alpha(if (isPast) EightAlpha.MUTED else 1f)
+            // Only today is at full strength, so the countdown stays the boldest thing on Home
+            modifier = Modifier.alpha(
+                when {
+                    isToday -> 1f
+                    isPast -> PAST_ALPHA
+                    else -> UPCOMING_ALPHA
+                }
+            )
         )
         // Today gets the short line; the marked day gets a dot (today's line wins if they coincide)
         when {

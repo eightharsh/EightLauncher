@@ -144,12 +144,21 @@ fun HomeScreen(
     // Everything on Home starts below the countdown/life clock corner, whatever the alignment
     val topClearance = if (cornerHeight > 0) maxOf(90.dp, with(density) { cornerHeight.toDp() } + 16.dp) else 90.dp
 
-    Box(modifier.fillMaxSize()) {
+    // The calendar's centre sits a third of the way down the screen (where the eye rests first),
+    // but never closer than a clear gap to the corner, so the two read as separate things.
+    var homeHeight by remember { mutableIntStateOf(0) }
+    var calendarHeight by remember { mutableIntStateOf(0) }
+    val calendarTop = if (homeHeight == 0 || calendarHeight == 0) topClearance + 32.dp else with(density) {
+        val corner = if (cornerHeight > 0) cornerHeight.toDp() + 48.dp else 90.dp
+        maxOf(corner, (homeHeight * 0.34f - calendarHeight / 2f).toDp())
+    }
+
+    Box(modifier.fillMaxSize().onSizeChanged { homeHeight = it.height }) {
       Column(Modifier.fillMaxSize()) {
         // The calendar has its own fixed place: centred near the top, apart from the apps.
         // Adding apps or changing the Home alignment never moves it; the apps fill the space below.
         if (showCalendar) {
-            Spacer(Modifier.height(topClearance))
+            Spacer(Modifier.height(calendarTop))
             HomeCalendar(
                 today = today,
                 markedDay = markedDay,
@@ -167,7 +176,9 @@ fun HomeScreen(
                 alignment = Alignment.CenterHorizontally,
                 color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
                 shadow = showWallpaper,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .onSizeChanged { calendarHeight = it.height }
             )
         }
         LazyColumn(
