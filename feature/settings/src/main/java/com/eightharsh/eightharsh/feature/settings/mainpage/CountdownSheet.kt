@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.eightharsh.eightharsh.core.domain.personal.COUNTDOWN_LABEL_MAX_LENGTH
 import com.eightharsh.eightharsh.core.domain.personal.Countdown
@@ -68,6 +70,9 @@ fun CountdownSheet(
     val remaining = formatRemaining(targetMillis - System.currentTimeMillis())
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        // Taken inside the sheet: it is its own window, with its own focus and keyboard
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
             Text("Countdown", style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -83,11 +88,11 @@ fun CountdownSheet(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
             Row(Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { focusManager.clearFocus(); keyboard?.hide(); pickDate = true }, modifier = Modifier.weight(1f)) {
                     Text(target.toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
                 }
                 Spacer(Modifier.padding(4.dp))
-                OutlinedButton(onClick = { pickTime = true }, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { focusManager.clearFocus(); keyboard?.hide(); pickTime = true }, modifier = Modifier.weight(1f)) {
                     Text(target.toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
                 }
             }

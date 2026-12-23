@@ -216,6 +216,12 @@ fun MainSettingsPage(
                 SettingsSmallSpacer()
             }
 
+            item(key = "notes_on_home") { NotesOnHomeSetting() }
+
+            item(key = "notes_group_spacer") {
+                SettingsSmallSpacer()
+            }
+
             item(key = "widget") {
                 SettingsNavigationItem(
                     label = stringResource(id = R.string.widget),
@@ -259,6 +265,10 @@ fun MainSettingsPage(
 
 
             //Alignment Options
+            // Goals: what Home counts down to
+            item(key = "goals_subhead") { EscapeSubhead("Goals") }
+            item(key = "goals") { GoalsSettings() }
+
             item(key = "alignment_subhead") { EscapeSubhead(stringResource(R.string.alignments)) }
 
             item(key = "home_alignment") {
@@ -320,9 +330,6 @@ fun MainSettingsPage(
                 )
             }
 
-            item(key = "personal-settings") { PersonalSettings() }
-            item(key = "backup-settings") { BackupSettings() }
-            item(key = "personal-spacer") { SettingsSmallSpacer() }
 
             // Search settings
             item(key = "search_subhead") { EscapeSubhead(stringResource(R.string.search)) }
@@ -414,13 +421,24 @@ fun MainSettingsPage(
                     onClick = { onNavigate(AppNavKey.Settings.HiddenApps) })
             }
 
+            item(key = "app_groups") { AppGroupsSetting(isBottomOfGroup = true) }
+
+            // Focus: friction before distracting apps
+            item(key = "focus_subhead") { EscapeSubhead("Focus") }
+
             item(key = "manage_open_challenges") {
                 SettingsNavigationItem(
                     label = stringResource(id = R.string.manage_open_challenges),
                     false,
-                    isBottomOfGroup = true,
+                    isTopOfGroup = true,
                     onClick = { onNavigate(AppNavKey.Settings.OpenChallenges) })
             }
+
+            item(key = "focus_settings") { FocusSettings() }
+
+            // Backup
+            item(key = "backup_subhead") { EscapeSubhead("Backup") }
+            item(key = "backup_settings") { BackupSettings() }
 
             //Other
             item(key = "other_subhead") { EscapeSubhead(stringResource(id = R.string.other)) }

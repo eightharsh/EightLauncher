@@ -16,6 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,6 +63,9 @@ fun AppsList(
     // Back leaves the group first, before the pager's own back handling
     BackHandler(enabled = openSection != null) { appsListViewModel.closeGroup() }
 
+    // Entering or leaving a group starts at the top of the list
+    LaunchedEffect(openGroupId) { scrollState.scrollToItem(0) }
+
     Box(
         modifier
             .fillMaxSize()
@@ -81,8 +87,9 @@ fun AppsList(
             if (!flat && openSection == null) {
                 items(sections, key = { "group-${it.id}" }) { section ->
                     HomeScreenItem(
+                        modifier = Modifier.animateItem(),
                         appName = section.name,
-                        screenTime = section.items.size.toString(),
+                        screenTime = "${section.items.size}  ›",
                         onAppClick = { appsListViewModel.openGroup(section.id) },
                         onAppLongClick = {},
                         showScreenTime = true,
@@ -101,19 +108,30 @@ fun AppsList(
                         name = openSection.name,
                         color = itemColor,
                         shadow = showWallpaper,
-                        onBack = appsListViewModel::closeGroup
+                        onBack = appsListViewModel::closeGroup,
+                        modifier = Modifier.animateItem()
                     )
+                }
+                if (openSection.items.isEmpty()) {
+                    item(key = "group-empty") {
+                        Text(
+                            text = "Nothing here yet. Long-press any app and choose Move to group.",
+                            color = itemColor,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.animateItem().padding(top = 8.dp).alpha(0.6f)
+                        )
+                    }
                 }
             }
 
             items(visibleApps, key = { item -> item.app.packageName }) { item ->
                 HomeScreenItem(
+                    modifier = Modifier.animateItem(),
                     appName = item.app.displayName,
                     screenTime = item.formattedTime,
                     onAppClick = { onAppOpened(item.app) },
                     onAppLongClick = { onAppLongClick(item.app) },
                     showScreenTime = showScreenTimeApp,
-                    modifier = Modifier,
                     alignment = appsListAlignment,
                     shadow = showWallpaper,
                     color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,

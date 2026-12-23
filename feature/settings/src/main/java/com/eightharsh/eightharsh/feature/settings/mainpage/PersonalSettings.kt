@@ -88,16 +88,31 @@ class PersonalSettingsViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
+fun NotesOnHomeSetting(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     val notes by viewModel.showNotes.collectAsState()
-    val shuffle by viewModel.shuffle.collectAsState()
+    SettingsSwitch(
+        label = "Notes & tasks on Home",
+        checked = notes,
+        isTopOfGroup = true,
+        isBottomOfGroup = true,
+        onCheckedChange = viewModel::notes
+    )
+}
+
+/** Exam countdown and life clock: what Home counts down to. */
+@Composable
+fun GoalsSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     val countdown by viewModel.countdown.collectAsState()
     val showCountdown by viewModel.showCountdown.collectAsState()
     var editCountdown by rememberSaveable { mutableStateOf(false) }
-    SettingsSwitch(label = "Notes & tasks on Home", checked = notes, isTopOfGroup = true, onCheckedChange = viewModel::notes)
+    val lifeProfile by viewModel.lifeProfile.collectAsState()
+    val showLifeClock by viewModel.showLifeClock.collectAsState()
+    var editLife by rememberSaveable { mutableStateOf(false) }
+
     SettingsSwitch(
         label = "Countdown on Home",
         checked = showCountdown && countdown != null,
+        isTopOfGroup = true,
         onCheckedChange = { on -> if (on && countdown == null) editCountdown = true else viewModel.showCountdown(on) }
     )
     SettingsNavigationItem(
@@ -106,14 +121,11 @@ fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
                 android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"),
                 java.util.Locale.getDefault()
             ).format(Date(c.targetAt))
-            if (c.label.isBlank()) "Countdown · $date" else "Countdown · ${c.label}, $date"
+            if (c.label.isBlank()) "Countdown · $date" else "${c.label} · $date"
         } ?: "Set countdown date",
         diagonalArrow = false,
         onClick = { editCountdown = true }
     )
-    val lifeProfile by viewModel.lifeProfile.collectAsState()
-    val showLifeClock by viewModel.showLifeClock.collectAsState()
-    var editLife by rememberSaveable { mutableStateOf(false) }
     SettingsSwitch(
         label = "Life clock on Home",
         checked = showLifeClock && lifeProfile != null,
@@ -122,8 +134,18 @@ fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     SettingsNavigationItem(
         label = lifeProfile?.let { "Life clock · ${"%.1f".format(it.lifespanYears)} years" } ?: "Set up life clock",
         diagonalArrow = false,
+        isBottomOfGroup = true,
         onClick = { editLife = true }
     )
+
+    if (editCountdown) {
+        CountdownSheet(
+            current = countdown,
+            onSave = viewModel::saveCountdown,
+            onRemove = viewModel::removeCountdown,
+            onDismiss = { editCountdown = false }
+        )
+    }
     if (editLife) {
         LifeClockSheet(
             current = lifeProfile,
@@ -132,15 +154,26 @@ fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
             onDismiss = { editLife = false }
         )
     }
+}
+
+/** Entry to the app-list groups editor. */
+@Composable
+fun AppGroupsSetting(
+    isTopOfGroup: Boolean = false,
+    isBottomOfGroup: Boolean = false,
+    viewModel: PersonalSettingsViewModel = hiltViewModel()
+) {
     val appGroups by viewModel.appGroups.collectAsState()
     var editGroups by rememberSaveable { mutableStateOf(false) }
     SettingsNavigationItem(
         label = when (appGroups.groups.size) {
             0 -> "App groups"
-            1 -> "App groups · 1 group"
-            else -> "App groups · ${appGroups.groups.size} groups"
+            1 -> "App groups · 1"
+            else -> "App groups · ${appGroups.groups.size}"
         },
         diagonalArrow = false,
+        isTopOfGroup = isTopOfGroup,
+        isBottomOfGroup = isBottomOfGroup,
         onClick = { editGroups = true }
     )
     if (editGroups) {
@@ -156,22 +189,24 @@ fun PersonalSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
             onDismiss = { editGroups = false }
         )
     }
-    if (editCountdown) {
-        CountdownSheet(
-            current = countdown,
-            onSave = viewModel::saveCountdown,
-            onRemove = viewModel::removeCountdown,
-            onDismiss = { editCountdown = false }
-        )
-    }
-    SettingsSwitch(label = "Shuffle favorites on unlock", checked = shuffle, onCheckedChange = viewModel::shuffle)
+}
+
+/** Focus mode and shuffling; sits under the "Pause before apps" entry in the Focus section. */
+@Composable
+fun FocusSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
+    val shuffle by viewModel.shuffle.collectAsState()
     val focus by viewModel.focus.collectAsState(initial = null)
-    var showFocus by remember { mutableStateOf(false) }
+    var showFocus by rememberSaveable { mutableStateOf(false) }
     SettingsNavigationItem(
         label = if (focus == null) "Focus mode" else "Focus mode · On",
         diagonalArrow = false,
-        isBottomOfGroup = true,
         onClick = { showFocus = true }
+    )
+    SettingsSwitch(
+        label = "Shuffle favourites",
+        checked = shuffle,
+        isBottomOfGroup = true,
+        onCheckedChange = viewModel::shuffle
     )
     if (showFocus) {
         FocusSheet(viewModel, onDismiss = { showFocus = false })

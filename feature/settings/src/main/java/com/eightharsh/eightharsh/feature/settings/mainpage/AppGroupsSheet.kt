@@ -35,6 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eightharsh.eightharsh.core.domain.personal.APP_GROUPS_MAX
@@ -62,6 +64,9 @@ fun AppGroupsSheet(
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        // Taken inside the sheet: it is its own window, with its own focus and keyboard
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
             Text("App groups", style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -92,7 +97,7 @@ fun AppGroupsSheet(
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(enabled = newName.isNotBlank(), onClick = { onAdd(newName.trim()); newName = "" }) { Text("Add") }
+                    TextButton(enabled = newName.isNotBlank(), onClick = { onAdd(newName.trim()); newName = ""; focusManager.clearFocus(); keyboard?.hide() }) { Text("Add") }
                 }
             }
             Spacer(Modifier.height(24.dp))
