@@ -14,18 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -39,8 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eightharsh.eightharsh.core.domain.personal.APP_GROUPS_MAX
@@ -49,7 +39,10 @@ import com.eightharsh.eightharsh.core.domain.personal.AppGroup
 import com.eightharsh.eightharsh.core.domain.personal.AppGroups
 import com.eightharsh.eightharsh.core.model.InstalledApp
 
-/** Editor for the user's own app-list groups. Apps not placed in a group stay in "Other". */
+/**
+ * Editor for the user's app-list groups, kept to a plain list: tap a group to edit it, "New group" to add one,
+ * and two switches for the built-in All and Other tabs.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppGroupsSheet(
@@ -65,66 +58,74 @@ fun AppGroupsSheet(
     onSetMembers: (String, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var newName by rememberSaveable { mutableStateOf("") }
-    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        // Taken inside the sheet: it is its own window, with its own focus and keyboard
-        val focusManager = LocalFocusManager.current
-        val keyboard = LocalSoftwareKeyboardController.current
         Column(Modifier.fillMaxWidth().padding(horizontal = 25.dp)) {
-            SheetHeader(
-                title = "App groups",
-                description = "Groups appear as tabs in your app list. Long-press any app to move it. " +
-                    "Hidden groups (eye) stay out of sight: search finds them after 4 letters, and they open with your fingerprint."
-            )
-            groups.groups.forEachIndexed { index, group ->
+            SheetHeader(title = "App groups")
+            groups.groups.forEach { group ->
                 GroupRow(
                     group = group,
                     count = groups.assignments.count { it.value == group.id },
-                    canMoveUp = index > 0,
-                    canMoveDown = index < groups.groups.lastIndex,
-                    onChooseApps = { choosing = group.id },
-                    onRename = { renaming = group.id },
-                    onMove = { onMove(group.id, it) },
-                    onToggleHidden = { onSetHidden(group.id, !group.hidden) },
-                    onDelete = { deleting = group.id },
+                    onClick = { editing = group.id }
                 )
             }
             if (groups.groups.size < APP_GROUPS_MAX) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    OutlinedTextField(
-                        value = newName,
-                        onValueChange = { if (it.length <= APP_GROUP_NAME_MAX_LENGTH) newName = it },
-                        label = { Text("New group, e.g. Study") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(enabled = newName.isNotBlank(), onClick = { onAdd(newName.trim()); newName = ""; focusManager.clearFocus(); keyboard?.hide() }) { Text("Add") }
-                }
+                Text(
+                    "+ New group",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { adding = true }
+                        .padding(vertical = 12.dp)
+                )
             }
             if (groups.groups.isNotEmpty()) {
                 HorizontalDivider(Modifier.padding(vertical = 15.dp))
-                TabSwitch("“All” tab", "Every app in one list", groups.showAll, onShowAll)
-                TabSwitch("“Other” tab", "Apps not in any group", groups.showOther, onShowOther)
+                SwitchRow("Show All", groups.showAll, onShowAll)
+                SwitchRow("Show Other", groups.showOther, onShowOther)
             }
             Spacer(Modifier.height(24.dp))
         }
     }
 
-    renaming?.let { id ->
-        val group = groups.groups.firstOrNull { it.id == id } ?: return@let
-        RenameDialog(group.name, onRename = { onRename(id, it); renaming = null }, onDismiss = { renaming = null })
+    if (adding) {
+        NameDialog(
+            title = "New group",
+            initial = "",
+            confirm = "Add",
+            onConfirm = { onAdd(it); adding = false },
+            onDismiss = { adding = false }
+        )
+    }
+    editing?.let { id ->
+        val index = groups.groups.indexOfFirst { it.id == id }
+        if (index < 0) return@let
+        val group = groups.groups[index]
+        GroupDialog(
+            group = group,
+            count = groups.assignments.count { it.value == id },
+            canMoveUp = index > 0,
+            canMoveDown = index < groups.groups.lastIndex,
+            onRename = { onRename(id, it) },
+            onChooseApps = { choosing = id },
+            onSetHidden = { onSetHidden(id, it) },
+            onMove = { onMove(id, it) },
+            onDelete = { deleting = id },
+            onDismiss = { editing = null }
+        )
     }
     deleting?.let { id ->
         val group = groups.groups.firstOrNull { it.id == id } ?: return@let
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete ${group.name}?", style = MaterialTheme.typography.bodyLarge) },
-            text = { Text("Its apps move back to Other. Nothing is uninstalled.") },
-            confirmButton = { TextButton(onClick = { onDelete(id); deleting = null }) { Text("Delete") } },
+            text = { Text("Its apps go back to Other.", style = MaterialTheme.typography.bodySmall) },
+            confirmButton = { TextButton(onClick = { onDelete(id); deleting = null; editing = null }) { Text("Delete") } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } }
         )
     }
@@ -140,9 +141,33 @@ fun AppGroupsSheet(
     }
 }
 
-/** Turns one of the built-in tabs on or off; apps left without a tab are still found by search. */
+/** One group: its name, "hidden" when it is, and how many apps it holds. */
 @Composable
-private fun TabSwitch(label: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun GroupRow(group: AppGroup, count: Int, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "Edit ${group.name}", onClick = onClick)
+            .padding(vertical = 12.dp)
+    ) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+            if (group.hidden) {
+                Text(
+                    "hidden",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 10.dp)
+                )
+            }
+        }
+        Text("$count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -150,62 +175,76 @@ private fun TabSwitch(label: String, detail: String, checked: Boolean, onChange:
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 8.dp)
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = null)
     }
 }
 
+/** Everything about one group in one place: name, apps, hidden, order and delete. */
 @Composable
-private fun GroupRow(
+private fun GroupDialog(
     group: AppGroup,
     count: Int,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
+    onRename: (String) -> Unit,
     onChooseApps: () -> Unit,
-    onRename: () -> Unit,
+    onSetHidden: (Boolean) -> Unit,
     onMove: (Int) -> Unit,
-    onToggleHidden: () -> Unit,
     onDelete: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Column(Modifier.weight(1f).clickable(onClick = onRename).padding(vertical = 8.dp)) {
-            Text(group.name, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                (if (count == 1) "1 app" else "$count apps") + if (group.hidden) " · hidden, search only" else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        TextButton(onClick = onChooseApps) { Text("Apps") }
-        IconButton(onClick = onToggleHidden) {
-            Icon(
-                if (group.hidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                if (group.hidden) "Show ${group.name}" else "Hide ${group.name}"
-            )
-        }
-        IconButton(enabled = canMoveUp, onClick = { onMove(-1) }) { Icon(Icons.Default.KeyboardArrowUp, "Move ${group.name} up") }
-        IconButton(enabled = canMoveDown, onClick = { onMove(1) }) { Icon(Icons.Default.KeyboardArrowDown, "Move ${group.name} down") }
-        IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Delete ${group.name}") }
-    }
+    var name by rememberSaveable(group.id) { mutableStateOf(group.name) }
+    val save = { if (name.isNotBlank() && name.trim() != group.name) onRename(name.trim()) }
+    AlertDialog(
+        onDismissRequest = { save(); onDismiss() },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { if (it.length <= APP_GROUP_NAME_MAX_LENGTH) name = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .clickable(role = Role.Button, onClick = onChooseApps)
+                        .padding(vertical = 12.dp)
+                ) {
+                    Text("Apps", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("$count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SwitchRow("Hidden", group.hidden, onSetHidden)
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    if (canMoveUp) TextButton(onClick = { onMove(-1) }) { Text("Move up") }
+                    if (canMoveDown) TextButton(onClick = { onMove(1) }) { Text("Move down") }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { save(); onDismiss() }) { Text("Done") } }
+    )
 }
 
 @Composable
-private fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(current) }
+private fun NameDialog(title: String, initial: String, confirm: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename group", style = MaterialTheme.typography.bodyLarge) },
+        title = { Text(title, style = MaterialTheme.typography.bodyLarge) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { if (it.length <= APP_GROUP_NAME_MAX_LENGTH) name = it },
+                placeholder = { Text("e.g. Study") },
                 singleLine = true
             )
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onRename(name.trim()) }) { Text("Save") } },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onConfirm(name.trim()) }) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
