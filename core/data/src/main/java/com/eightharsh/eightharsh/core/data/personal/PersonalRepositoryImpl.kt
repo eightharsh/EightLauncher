@@ -36,6 +36,7 @@ class PersonalRepositoryImpl @Inject constructor(
     private val lifeSex = stringPreferencesKey("life_sex")
     private val lifeYears = floatPreferencesKey("life_years")
     private val showLifeKey = booleanPreferencesKey("show_life_clock")
+    private val pauseAttemptsKey = stringPreferencesKey("pause_attempts")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val focusSession = store.data.map { preferences ->
@@ -139,6 +140,27 @@ class PersonalRepositoryImpl @Inject constructor(
         }
     }
     override suspend fun setShowLifeClock(value: Boolean) { store.edit { it[showLifeKey] = value } }
+
+    override suspend fun recordPauseAttempt(packageName: String): Int {
+        val today = java.time.LocalDate.now().toString()
+        var count = 1
+        store.edit { p ->
+            val previous = runCatching {
+                val obj = JsonParser.parseString(p[pauseAttemptsKey] ?: "{}").asJsonObject
+                PauseAttempts(
+                    obj["date"]?.asString.orEmpty(),
+                    obj["counts"]?.asJsonObject?.entrySet()?.associate { (k, v) -> k to v.asInt }.orEmpty()
+                )
+            }.getOrDefault(PauseAttempts("", emptyMap()))
+            val updated = previous.record(packageName, today)
+            count = updated.counts.getValue(packageName)
+            p[pauseAttemptsKey] = JsonObject().apply {
+                addProperty("date", updated.date)
+                add("counts", JsonObject().apply { updated.counts.forEach { (k, v) -> addProperty(k, v) } })
+            }.toString()
+        }
+        return count
+    }
 
     override val notes = store.data.map { decodeNotes(it[notesKey] ?: "[]") }.distinctUntilChanged()
     override val showNotes = store.data.map { it[showKey] ?: false }.distinctUntilChanged()

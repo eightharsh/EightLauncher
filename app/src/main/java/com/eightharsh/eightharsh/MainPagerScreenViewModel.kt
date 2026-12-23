@@ -40,7 +40,13 @@ import com.eightharsh.eightharsh.feature.newwidgets.WidgetHostManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
+import com.eightharsh.eightharsh.core.domain.personal.PersonalRepository
+import com.eightharsh.eightharsh.core.domain.personal.attemptText
+import com.eightharsh.eightharsh.core.domain.personal.formatDaysLeft
+import com.eightharsh.eightharsh.core.domain.personal.formatRemaining
+import com.eightharsh.eightharsh.core.domain.personal.pauseSeconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,6 +85,7 @@ class MainPagerScreenViewModel @Inject constructor(
     private val uninstallAppUseCase: UninstallAppUseCase,
     private val openAppDetailsUseCase: OpenAppDetailsUseCase,
     val navRouter: NavRouter,
+    private val personalRepository: PersonalRepository,
 ) : AndroidViewModel(context as Application) {
 
     val showWallpaper = appearanceRepository.showWallpaper
@@ -117,6 +124,27 @@ class MainPagerScreenViewModel @Inject constructor(
     var currentSelectedApp = mutableStateOf(InstalledApp("", "", android.content.ComponentName("", "")))
 
     var showOpenChallenge = mutableStateOf(false)
+
+    /** What the pause screen shows for the app currently being opened. */
+    data class PauseInfo(val appName: String, val attemptText: String, val seconds: Int, val goals: List<String>)
+
+    var pauseInfo = mutableStateOf(PauseInfo("", attemptText(1), pauseSeconds(1), emptyList()))
+
+    /** The user's own countdowns, only those they have chosen to show on Home. */
+    private suspend fun currentGoals(): List<String> = runCatching {
+        buildList {
+            if (personalRepository.showCountdown.first()) {
+                personalRepository.countdown.first()?.let { c ->
+                    formatRemaining(c.targetAt - System.currentTimeMillis())?.let { add("${c.label.ifBlank { "Countdown" }} in $it") }
+                }
+            }
+            if (personalRepository.showLifeClock.first()) {
+                personalRepository.lifeProfile.first()?.let { p ->
+                    formatDaysLeft(p.daysLeft(java.time.LocalDate.now().toEpochDay()))?.let { add(it.replace(" left", " of life left")) }
+                }
+            }
+        }
+    }.getOrDefault(emptyList())
 
     val interactionSource = MutableInteractionSource()
 
@@ -198,8 +226,15 @@ class MainPagerScreenViewModel @Inject constructor(
         viewModelScope.launch {
             when (tryOpenAppUseCase(app.packageName, overrideChallenge)) {
                 TryOpenAppResult.ShowChallenge -> {
-                    showOpenChallenge.value = true
+                    val attempt = runCatching { personalRepository.recordPauseAttempt(app.packageName) }.getOrDefault(1)
+                    pauseInfo.value = PauseInfo(
+                        appName = app.displayName,
+                        attemptText = attemptText(attempt),
+                        seconds = pauseSeconds(attempt),
+                        goals = currentGoals()
+                    )
                     updateSelectedApp(app)
+                    showOpenChallenge.value = true
                 }
                 TryOpenAppResult.Launch -> {
                     if (launchAppUseCase(app, onAppOpened)) {

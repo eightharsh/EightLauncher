@@ -23,7 +23,12 @@ fun OpenChallengeOverlay(
     AnimatedVisibility(
         visible = viewModel.showOpenChallenge.value, enter = fadeIn(), exit = fadeOut()
     ) {
+        val pause = viewModel.pauseInfo.value
         OpenChallenge(
+            appName = pause.appName,
+            attemptText = pause.attemptText,
+            seconds = pause.seconds,
+            goals = pause.goals,
             enabled = hapticFeedbackEnabled,
             openApp = {
                 viewModel.openApp(

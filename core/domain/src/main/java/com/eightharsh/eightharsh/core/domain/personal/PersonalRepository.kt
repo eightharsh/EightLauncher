@@ -31,6 +31,9 @@ interface PersonalRepository {
     suspend fun setLifeProfile(profile: LifeProfile?)
     suspend fun setShowLifeClock(value: Boolean)
 
+    /** Counts an attempt to open a paused app today and returns today's count for it, including this one. */
+    suspend fun recordPauseAttempt(packageName: String): Int
+
     val notes: Flow<List<QuickNote>>
     val showNotes: Flow<Boolean>
     val shuffleOnUnlock: Flow<Boolean>
