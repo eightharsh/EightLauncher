@@ -142,23 +142,15 @@ class AppsListViewModel @Inject constructor(
     /**
      * The list split into the user's groups, with Other last. While searching, or before any group exists,
      * it is one untitled section so the list behaves exactly as before.
-     * With groups, an "All" section (id "") comes first; the list shows them as tabs, [selectedTab] being the open one.
+     * With groups, these are the tabs (see [AppGroups.tabs]); [selectedTab] is the open one, falling back to the first.
      */
     val appSections: StateFlow<List<AppSection<AppListItem>>> = combine(
         appListItems,
         personalRepository.appGroups,
         _searchText
     ) { items, groups, query ->
-        if (query.isNotBlank() || groups.isEmpty) listOf(AppSection("", "", false, items))
-        else {
-            // Apps of hidden groups appear only in search
-            val hidden = groups.hiddenPackages
-            val visible = if (hidden.isEmpty()) items else items.filterNot { it.app.packageName in hidden }
-            val sections = groups.sections(visible) { it.app.packageName }
-            // Only hidden groups (just Other left): a plain list without tabs
-            if (sections.size == 1) listOf(AppSection("", "", false, visible))
-            else listOf(AppSection("", "All", false, visible)) + sections
-        }
+        if (query.isNotBlank()) listOf(AppSection("", "", false, items))
+        else groups.tabs(items) { it.app.packageName }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

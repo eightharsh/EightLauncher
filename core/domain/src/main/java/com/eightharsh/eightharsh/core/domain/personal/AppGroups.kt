@@ -29,6 +29,10 @@ data class AppGroups(
     val groups: List<AppGroup> = emptyList(),
     val assignments: Map<String, String> = emptyMap(),
     val otherCollapsed: Boolean = false,
+    /** Whether the app list shows an "All" tab first. Turn off once everything is arranged. */
+    val showAll: Boolean = true,
+    /** Whether the app list shows an "Other" tab for apps not in any group. */
+    val showOther: Boolean = true,
 ) {
     init {
         require(groups.size <= APP_GROUPS_MAX) { "Too many groups" }
@@ -65,6 +69,22 @@ data class AppGroups(
             val hiddenIds = groups.filter { it.hidden }.mapTo(mutableSetOf()) { it.id }
             return assignments.filterValues { it in hiddenIds }.keys
         }
+
+    /**
+     * The app list's tabs: "All" (id "") if shown, each visible group, then Other if shown.
+     * Apps of hidden groups are left out. With no groups, or if every tab is turned off, it is one plain "All" list.
+     */
+    fun <T> tabs(items: List<T>, packageOf: (T) -> String): List<AppSection<T>> {
+        val hidden = hiddenPackages
+        val visible = if (hidden.isEmpty()) items else items.filterNot { packageOf(it) in hidden }
+        val all = AppSection("", "All", false, visible)
+        if (isEmpty) return listOf(all)
+        val tabs = buildList {
+            if (showAll) add(all)
+            sections(visible, packageOf).forEach { if (it.id != OTHER_GROUP_ID || showOther) add(it) }
+        }
+        return tabs.ifEmpty { listOf(all) }
+    }
 
     /** Hidden apps a search for [query] must still leave out: all of them until it is long enough. */
     fun hiddenFromSearch(query: String): Set<String> =

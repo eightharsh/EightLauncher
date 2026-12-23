@@ -81,6 +81,8 @@ class PersonalSettingsViewModel @Inject constructor(
     fun deleteGroup(id: String) = groups { it.delete(id) }
     fun moveGroup(id: String, delta: Int) = groups { it.move(id, delta) }
     fun setGroupHidden(id: String, hidden: Boolean) = groups { it.setHidden(id, hidden) }
+    fun setShowAllTab(show: Boolean) = groups { it.copy(showAll = show) }
+    fun setShowOtherTab(show: Boolean) = groups { it.copy(showOther = show) }
     fun setGroupMembers(id: String, packages: Set<String>) = groups { it.setMembers(id, packages) }
     fun notes(value: Boolean) { viewModelScope.launch { personal.setShowNotes(value) } }
     fun shuffle(value: Boolean) { viewModelScope.launch { personal.setShuffleOnUnlock(value) } }
@@ -188,6 +190,8 @@ fun AppGroupsSetting(
             onDelete = viewModel::deleteGroup,
             onMove = viewModel::moveGroup,
             onSetHidden = viewModel::setGroupHidden,
+            onShowAll = viewModel::setShowAllTab,
+            onShowOther = viewModel::setShowOtherTab,
             onSetMembers = viewModel::setGroupMembers,
             onDismiss = { editGroups = false }
         )

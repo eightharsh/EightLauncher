@@ -62,4 +62,24 @@ class AppGroupsTest {
         assertEquals(setOf("bitwarden"), groups.hiddenFromSearch(" bit "))
         assertEquals(emptySet<String>(), groups.hiddenFromSearch("bitw"))
     }
+    @Test fun `tabs start with All and end with Other, without hidden groups`() {
+        val groups = base.add("private", "Private").assign("bitwarden", "private").setHidden("private", true)
+            .assign("classroom", "study")
+        val tabs = groups.tabs(listOf("amazon", "bitwarden", "classroom")) { it }
+        assertEquals(listOf("", "study", "social", OTHER_GROUP_ID), tabs.map { it.id })
+        assertEquals(listOf("amazon", "classroom"), tabs[0].items)
+    }
+    @Test fun `All and Other tabs can be turned off`() {
+        val groups = base.assign("classroom", "study").copy(showAll = false, showOther = false)
+        assertEquals(listOf("study", "social"), groups.tabs(listOf("amazon", "classroom")) { it }.map { it.id })
+    }
+    @Test fun `with every tab off the list falls back to All`() {
+        val groups = AppGroups().add("private", "Private").setHidden("private", true).copy(showAll = false, showOther = false)
+        val tabs = groups.tabs(listOf("amazon")) { it }
+        assertEquals(listOf(""), tabs.map { it.id })
+        assertEquals(listOf("amazon"), tabs.single().items)
+    }
+    @Test fun `no groups means one plain list`() {
+        assertEquals(listOf(""), AppGroups().tabs(listOf("a", "b")) { it }.map { it.id })
+    }
 }

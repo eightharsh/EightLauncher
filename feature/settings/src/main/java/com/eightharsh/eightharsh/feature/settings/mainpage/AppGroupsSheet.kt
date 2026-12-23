@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import androidx.compose.material3.Switch
 import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,8 @@ fun AppGroupsSheet(
     onDelete: (String) -> Unit,
     onMove: (String, Int) -> Unit,
     onSetHidden: (String, Boolean) -> Unit,
+    onShowAll: (Boolean) -> Unit,
+    onShowOther: (Boolean) -> Unit,
     onSetMembers: (String, Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -102,6 +105,11 @@ fun AppGroupsSheet(
                     TextButton(enabled = newName.isNotBlank(), onClick = { onAdd(newName.trim()); newName = ""; focusManager.clearFocus(); keyboard?.hide() }) { Text("Add") }
                 }
             }
+            if (groups.groups.isNotEmpty()) {
+                HorizontalDivider(Modifier.padding(vertical = 15.dp))
+                TabSwitch("“All” tab", "Every app in one list", groups.showAll, onShowAll)
+                TabSwitch("“Other” tab", "Apps not in any group", groups.showOther, onShowOther)
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -129,6 +137,24 @@ fun AppGroupsSheet(
             onSave = { onSetMembers(id, it); choosing = null },
             onDismiss = { choosing = null }
         )
+    }
+}
+
+/** Turns one of the built-in tabs on or off; apps left without a tab are still found by search. */
+@Composable
+private fun TabSwitch(label: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

@@ -1,5 +1,9 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import com.eightharsh.eightharsh.core.domain.search.SettingsShortcut
+import com.eightharsh.eightharsh.core.domain.search.Calculator
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import com.eightharsh.eightharsh.core.theme.EightAlpha
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +51,14 @@ fun AppsList(
     val showWallpaper by appsListViewModel.showWallpaper.collectAsState(initial = false)
     val sections by appsListViewModel.appSections.collectAsState()
     val selectedTab by appsListViewModel.selectedTab.collectAsState()
+    val query by appsListViewModel.searchText.collectAsState()
+    val context = LocalContext.current
+    // Search extras, worked out only when the text changes
+    val answer = remember(query) { Calculator.evaluate(query)?.let(Calculator::format) }
+    val shortcuts = remember(query) { SettingsShortcut.match(query) }
+    val searching = query.isNotBlank()
+    val mutedColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary
+    val mutedAlpha = if (showWallpaper) 1f else 0.5f
     val itemColor = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary
 
     // One untitled section while searching or without groups; otherwise "All", the groups and Other, as tabs.
@@ -73,6 +85,25 @@ fun AppsList(
         ) {
             item {
                 Spacer(modifier = Modifier.height(10.dp))
+            }
+
+            // A sum typed into search is answered right away; tap to copy
+            if (answer != null) {
+                item(key = "search-answer") {
+                    HomeScreenItem(
+                        modifier = Modifier.animateItem(),
+                        appName = "= $answer",
+                        screenTime = "copy",
+                        onAppClick = { copyResult(context, answer) },
+                        onAppLongClick = {},
+                        showScreenTime = true,
+                        alignment = appsListAlignment,
+                        shadow = showWallpaper,
+                        color = itemColor,
+                        screenTimeColor = mutedColor,
+                        screenTimeAlpha = mutedAlpha
+                    )
+                }
             }
 
             if (showTabs) {
@@ -111,6 +142,47 @@ fun AppsList(
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeAlpha = if (showWallpaper) 1f else 0.5f
                 )
+            }
+
+            // After the apps: matching Android settings, then the web
+            if (searching) {
+                items(shortcuts, key = { "search-setting-${it.name}" }) { shortcut ->
+                    HomeScreenItem(
+                        modifier = Modifier.animateItem(),
+                        appName = shortcut.label,
+                        screenTime = "settings",
+                        onAppClick = {
+                            appsListViewModel.onSearchExpandedChanged(false)
+                            openSettingsShortcut(context, shortcut)
+                        },
+                        onAppLongClick = {},
+                        showScreenTime = true,
+                        alignment = appsListAlignment,
+                        shadow = showWallpaper,
+                        color = itemColor,
+                        screenTimeColor = mutedColor,
+                        screenTimeAlpha = mutedAlpha
+                    )
+                }
+                item(key = "search-web") {
+                    HomeScreenItem(
+                        modifier = Modifier.animateItem(),
+                        appName = "“${query.trim()}”",
+                        screenTime = "search web",
+                        onAppClick = {
+                            val text = query
+                            appsListViewModel.onSearchExpandedChanged(false)
+                            launchWebSearch(context, text)
+                        },
+                        onAppLongClick = {},
+                        showScreenTime = true,
+                        alignment = appsListAlignment,
+                        shadow = showWallpaper,
+                        color = itemColor,
+                        screenTimeColor = mutedColor,
+                        screenTimeAlpha = mutedAlpha
+                    )
+                }
             }
 
             item {

@@ -393,6 +393,8 @@ internal fun encodeAppGroups(groups: AppGroups): String = JsonObject().apply {
     })
     add("assignments", JsonObject().apply { groups.assignments.forEach { (pkg, id) -> addProperty(pkg, id) } })
     addProperty("otherCollapsed", groups.otherCollapsed)
+    addProperty("showAll", groups.showAll)
+    addProperty("showOther", groups.showOther)
 }.toString()
 
 internal fun decodeAppGroups(json: String): AppGroups {
@@ -409,5 +411,9 @@ internal fun decodeAppGroups(json: String): AppGroups {
     require(assignments.size <= 10_000)
     // Drop assignments that point at groups which no longer exist.
     val ids = groups.mapTo(mutableSetOf()) { it.id }
-    return AppGroups(groups, assignments.filterValues { it in ids }, obj["otherCollapsed"]?.asBoolean ?: false)
+    return AppGroups(
+        groups, assignments.filterValues { it in ids }, obj["otherCollapsed"]?.asBoolean ?: false,
+        showAll = obj["showAll"]?.asBoolean ?: true,
+        showOther = obj["showOther"]?.asBoolean ?: true,
+    )
 }
