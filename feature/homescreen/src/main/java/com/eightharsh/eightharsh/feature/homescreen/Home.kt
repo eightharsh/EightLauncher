@@ -75,6 +75,7 @@ fun HomeScreen(
     val twelveHourClock by homeViewModel.twelveHourClock.collectAsState(initial = DefaultSettings.TWELVE_HOUR_CLOCK)
     val showClock by homeViewModel.showClock.collectAsState(initial = DefaultSettings.SHOW_CLOCK)
     val bigClock by homeViewModel.bigClock.collectAsState(initial = DefaultSettings.BIG_CLOCK)
+    val dayClock by homeViewModel.dayClock.collectAsState(initial = DefaultSettings.DAY_CLOCK)
     val timeParts by homeViewModel.timeParts.collectAsState()
     val showDate by homeViewModel.showDate.collectAsState(initial = DefaultSettings.SHOW_DATE)
     val showScreenTimeHome by homeViewModel.showScreenTimeHome.collectAsState(initial = DefaultSettings.SHOW_SCREEN_TIME_HOME)
@@ -89,7 +90,7 @@ fun HomeScreen(
     val countdown by homeViewModel.countdown.collectAsState()
     val lifeProfile by homeViewModel.lifeProfile.collectAsState()
 
-    val (hour, minute, _) = timeParts
+    val (hour, minute, isPm) = timeParts
 
     LaunchedEffect(twelveHourClock) {
         homeViewModel.startClockTicker(twelveHourClock)
@@ -199,7 +200,38 @@ fun HomeScreen(
 
             //Clock
             item {
-                if (showClock) {
+                val openClock: () -> Unit = {
+                    try {
+                        context.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
+                    } catch (e: Exception) {
+                        Log.e("Error", e.message.orEmpty())
+                    }
+                }
+                if (showClock && dayClock) {
+                    val day by homeViewModel.today.collectAsState()
+                    HomeDay(
+                        today = day,
+                        hour = hour,
+                        minute = minute,
+                        isPm = isPm,
+                        twelveHour = twelveHourClock,
+                        showDate = showDate,
+                        screenTime = if (showScreenTimeHome) formatScreenTime(totalUsage) else null,
+                        alignment = homeAlignment,
+                        color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
+                        onDayClick = {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_MAIN).apply {
+                                    addCategory(Intent.CATEGORY_APP_CALENDAR)
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                })
+                            } catch (e: Exception) {
+                                homeViewModel.logException(e)
+                            }
+                        },
+                        onTimeClick = openClock
+                    )
+                } else if (showClock) {
                     Clock(
                         hour = hour,
                         minute = minute,
@@ -226,7 +258,8 @@ fun HomeScreen(
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (showDate) {
+                    // In the Day style the date is already in the line under the day
+                    if (showDate && !(showClock && dayClock)) {
                         val dateText by homeViewModel.dateText.collectAsState()
 
                         GlanceWidget(
@@ -251,7 +284,8 @@ fun HomeScreen(
                         )
                     }
 
-                    if (showScreenTimeHome) {
+                    // In the Day style screen time is at the end of the line under the day
+                    if (showScreenTimeHome && !(showClock && dayClock)) {
                         GlanceWidget(
                             text = formatScreenTime(totalUsage),
                             icon = Icons.Default.Timer,

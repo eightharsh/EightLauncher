@@ -15,6 +15,7 @@ object PreferencesKeys {
     val TWELVE_HOUR_CLOCK = booleanPreferencesKey(name = "twelve_hour_clock")
     val SHOW_CLOCK = booleanPreferencesKey(name = "show_clock")
     val BIG_CLOCK = booleanPreferencesKey(name = "big_clock")
+    val DAY_CLOCK = booleanPreferencesKey(name = "day_clock")
     val SHOW_DATE = booleanPreferencesKey(name = "show_date")
     val SHOW_STATUS_BAR = booleanPreferencesKey(name = "show_status_bar")
     val SHOW_SCREEN_TIME_HOME = booleanPreferencesKey(name = "show_screen_time_home")

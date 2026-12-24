@@ -293,7 +293,7 @@ class PersonalRepositoryImpl @Inject constructor(
 
     // A versioned, typed backup. Never export active usage sessions or device-specific widget IDs.
     private val schema = buildMap<String, String> {
-        listOf("haptic_feedback", "hidden_private_space", "twelve_hour_clock", "show_clock", "big_clock", "show_date",
+        listOf("haptic_feedback", "hidden_private_space", "twelve_hour_clock", "show_clock", "big_clock", "day_clock", "show_date",
             "show_status_bar", "show_screen_time_home", "show_screen_time_app", "show_wallpaper", "black_background",
             "show_search_box", "search_auto_open", "automatically_open_apps_in_search", "double_tap_to_lock",
             "hide_screen_time_page", "show_hidden_apps_in_search", "show_quick_notes", "shuffle_on_unlock", "show_countdown", "show_life_clock", "show_calendar").forEach { put(it, "boolean") }

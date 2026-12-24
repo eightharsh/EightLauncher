@@ -241,15 +241,20 @@ fun MainSettingsPage(
                                         })
                                 }
 
-                    item(key = "big_clock") {
-                                    SettingsSwitch(
-                                        label = stringResource(id = R.string.big_clock),
-                                        checked = uiState.bigClock,
-                                        isBottomOfGroup = true,
-                                        onCheckedChange = {
-                                            mainSettingsPageViewModel.setBigClock(it)
-                                        })
-                                }
+                    item(key = "clock_style") {
+                        // Plain time, the big stacked clock, or the day as a word ("Thu.") with an info line
+                        val dayClock by mainSettingsPageViewModel.dayClock.collectAsState()
+                        SettingsSingleChoiceSegmentedButtons(
+                            label = "Style",
+                            options = listOf("Plain", "Big", "Day"),
+                            selectedIndex = when {
+                                dayClock -> 2
+                                uiState.bigClock -> 1
+                                else -> 0
+                            },
+                            onSelectedIndexChange = { mainSettingsPageViewModel.setClockStyle(it) }
+                        )
+                    }
 
                     item(key = "show_date") {
                                     SettingsSwitch(

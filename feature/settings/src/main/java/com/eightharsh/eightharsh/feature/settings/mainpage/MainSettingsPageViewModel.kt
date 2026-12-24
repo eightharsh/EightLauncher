@@ -147,6 +147,17 @@ class MainSettingsPageViewModel @Inject constructor(
         }
     }
 
+    val dayClock: StateFlow<Boolean> = clockRepository.dayClock
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DefaultSettings.DAY_CLOCK)
+
+    /** 0 = plain, 1 = big, 2 = day */
+    fun setClockStyle(style: Int) {
+        viewModelScope.launch {
+            clockRepository.setBigClock(style == 1)
+            clockRepository.setDayClock(style == 2)
+        }
+    }
+
     fun setBigClock(value: Boolean) {
         viewModelScope.launch {
             clockRepository.setBigClock(value)

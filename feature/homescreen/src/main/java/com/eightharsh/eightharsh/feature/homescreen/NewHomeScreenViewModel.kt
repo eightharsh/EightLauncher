@@ -65,6 +65,7 @@ class NewHomeScreenViewModel @Inject constructor(
     val twelveHourClock = clockRepository.twelveHourClock
     val showClock = clockRepository.showClock
     val bigClock = clockRepository.bigClock
+    val dayClock = clockRepository.dayClock
     val showDate = clockRepository.showDate
     val showScreenTimeHome = screenTimeSettingsRepository.showScreenTimeHome
     val showScreenTimeApp = screenTimeSettingsRepository.showScreenTimeApp

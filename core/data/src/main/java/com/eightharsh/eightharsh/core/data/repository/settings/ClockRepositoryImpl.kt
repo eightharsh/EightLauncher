@@ -25,6 +25,10 @@ class ClockRepositoryImpl @Inject constructor(
     override suspend fun setBigClock(enabled: Boolean) {
         dataStore.edit { it[PreferencesKeys.BIG_CLOCK] = enabled }
     }
+    override val dayClock: Flow<Boolean> = dataStore.data.map { it[PreferencesKeys.DAY_CLOCK] ?: DefaultSettings.DAY_CLOCK }
+    override suspend fun setDayClock(enabled: Boolean) {
+        dataStore.edit { it[PreferencesKeys.DAY_CLOCK] = enabled }
+    }
     override val showDate: Flow<Boolean> = dataStore.data.map { it[PreferencesKeys.SHOW_DATE] ?: DefaultSettings.SHOW_DATE }
     override suspend fun setShowDate(enabled: Boolean) {
         dataStore.edit { it[PreferencesKeys.SHOW_DATE] = enabled }
