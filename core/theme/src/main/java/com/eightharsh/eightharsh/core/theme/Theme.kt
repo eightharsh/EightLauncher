@@ -55,7 +55,7 @@ fun EscapeTheme(
     val selectedScheme = theme ?: colorScheme
     val isDark = isSystemInDarkTheme()
     val resolvedColorScheme = remember(selectedScheme, isDark, blackBackground, nightMode) {
-        val shouldBeDark = when(nightMode) {
+        val shouldBeDark = selectedScheme == AppColourScheme.EIGHT || when(nightMode) {
             0 -> isDark
             1 -> true
             2 -> false
@@ -91,7 +91,7 @@ fun EscapeTheme(
 
     CompositionLocalProvider(
         LocalSearchPillColors provides when (selectedScheme) {
-            AppColourScheme.CHARCOAL_LINEN -> resolvedColorScheme.surfaceContainerHighest to resolvedColorScheme.onSurface
+            AppColourScheme.CHARCOAL_LINEN, AppColourScheme.EIGHT -> resolvedColorScheme.surfaceContainerHighest to resolvedColorScheme.onSurface
             AppColourScheme.PAPER_INK -> resolvedColorScheme.secondary to resolvedColorScheme.onSecondary
             else -> null
         }

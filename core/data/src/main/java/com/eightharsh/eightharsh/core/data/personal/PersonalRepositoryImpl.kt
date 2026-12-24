@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.data.personal
 
+import kotlinx.coroutines.withContext
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
@@ -123,6 +124,32 @@ class PersonalRepositoryImpl @Inject constructor(
     override suspend fun setShowCountdown(value: Boolean) { store.edit { it[showCountdownKey] = value } }
     override val showCalendar = store.data.map { it[showCalendarKey] ?: false }.distinctUntilChanged()
     override suspend fun setShowCalendar(value: Boolean) { store.edit { it[showCalendarKey] = value } }
+
+    // Device-specific, so deliberately not in the backup schema.
+    private val autoBackupFolderKey = stringPreferencesKey("auto_backup_folder")
+    private val lastAutoBackupKey = longPreferencesKey("auto_backup_last")
+    override val autoBackupFolder = store.data.map { it[autoBackupFolderKey] }.distinctUntilChanged()
+    override val lastAutoBackup = store.data.map { it[lastAutoBackupKey] }.distinctUntilChanged()
+    override suspend fun setAutoBackupFolder(folder: String?) {
+        val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        val old = store.data.first()[autoBackupFolderKey]
+        if (old != null && old != folder) runCatching { context.contentResolver.releasePersistableUriPermission(android.net.Uri.parse(old), flags) }
+        if (folder == null) {
+            store.edit { it.remove(autoBackupFolderKey); it.remove(lastAutoBackupKey) }
+            AutoBackupWorker.cancel(context)
+        } else {
+            context.contentResolver.takePersistableUriPermission(android.net.Uri.parse(folder), flags)
+            store.edit { it[autoBackupFolderKey] = folder; it.remove(lastAutoBackupKey) }
+            AutoBackupWorker.schedule(context)
+            runAutoBackup()
+        }
+    }
+    override suspend fun runAutoBackup() {
+        val folder = store.data.first()[autoBackupFolderKey] ?: return
+        val json = exportBackup()
+        withContext(kotlinx.coroutines.Dispatchers.IO) { AutoBackupFiles.write(context, android.net.Uri.parse(folder), json) }
+        store.edit { it[lastAutoBackupKey] = System.currentTimeMillis() }
+    }
 
     override val lifeProfile = store.data.map { p ->
         val birth = p[lifeBirth] ?: return@map null

@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.settings.theme
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
@@ -110,6 +112,11 @@ fun ThemeOptions(
         }
     }
 
+    // eight's own themes and the phone's colours first; the bright seed colours wait behind "More colours"
+    val mainThemes = setOf(AppColourScheme.EIGHT, AppColourScheme.CHARCOAL_LINEN, AppColourScheme.PAPER_INK, AppColourScheme.SYSTEM, AppColourScheme.WALLPAPER)
+    var showAllColours by rememberSaveable { mutableStateOf(scheme !in mainThemes) }
+    val shownThemes = if (showAllColours) selectableThemes else selectableThemes.filter { it in mainThemes }
+
     val backgroundSelectedIndex = when {
         showWallpaper -> 2
         blackBackground -> 1
@@ -133,8 +140,8 @@ fun ThemeOptions(
                 EscapeHeader(goBack, stringResource(R.string.theme))
             }
 
-            item(key = "background_header") {
-                EscapeSubhead(stringResource(R.string.background))
+            item(key = "look_header") {
+                EscapeSubhead(stringResource(R.string.look))
             }
 
             item(key = "background_segmented_button") {
@@ -145,7 +152,7 @@ fun ThemeOptions(
                 )
 
                 SettingsSingleChoiceSegmentedButtons(
-                    label = "",
+                    label = stringResource(R.string.background),
                     options = backgroundOptions,
                     selectedIndex = backgroundSelectedIndex,
                     onSelectedIndexChange = { index ->
@@ -195,35 +202,32 @@ fun ThemeOptions(
                 }
             }
 
-            item(key = "colours_header") {
-                EscapeSubhead(stringResource(R.string.colours))
-            }
-
             item(key = "nightmode_segmented_button") {
                 val nightModeOptions = listOf(
-                    stringResource(R.string.system),
+                    stringResource(R.string.auto),
                     stringResource(R.string.dark),
                     stringResource(R.string.light)
                 )
 
                 SettingsSingleChoiceSegmentedButtons(
-                    label = "",
+                    label = stringResource(R.string.mode),
                     options = nightModeOptions,
-                    selectedIndex = if(blackBackground) NIGHT_MODE_DARK else nightMode,
+                    selectedIndex = if (blackBackground || scheme == AppColourScheme.EIGHT) NIGHT_MODE_DARK else nightMode,
                     onSelectedIndexChange = { index ->
                         themeViewModel.setNightMode(index)
                     },
                     isTopOfGroup = true,
                     isBottomOfGroup = true,
-                    enabled = !blackBackground
+                    // The eight theme is always dark, so the mode doesn't apply to it
+                    enabled = !blackBackground && scheme != AppColourScheme.EIGHT
                 )
             }
 
-            item {
-                SettingsSmallSpacer()
+            item(key = "colours_header") {
+                EscapeSubhead(stringResource(R.string.colours))
             }
 
-            itemsIndexed(selectableThemes, key = { _, theme -> theme.id }) { index, themeOption ->
+            itemsIndexed(shownThemes, key = { _, theme -> theme.id }) { index, themeOption ->
                 val isSelected = scheme == themeOption
 
                 ThemeCard(
@@ -237,7 +241,7 @@ fun ThemeOptions(
                     onClick = {
                         themeViewModel.setTheme(themeOption)
                         when (themeOption) {
-                            AppColourScheme.CHARCOAL_LINEN -> themeViewModel.setNightMode(1)
+                            AppColourScheme.CHARCOAL_LINEN, AppColourScheme.EIGHT -> themeViewModel.setNightMode(1)
                             AppColourScheme.PAPER_INK -> {
                                 themeViewModel.setNightMode(2)
                                 if (blackBackground) themeViewModel.setBackgroundMode(false, false)
@@ -246,10 +250,18 @@ fun ThemeOptions(
                         }
                     },
                     isDark = when (themeOption) {
-                        AppColourScheme.CHARCOAL_LINEN -> true
+                        AppColourScheme.CHARCOAL_LINEN, AppColourScheme.EIGHT -> true
                         AppColourScheme.PAPER_INK -> false
                         else -> isDark
                     }
+                )
+            }
+
+            item(key = "more_colours") {
+                SettingsNavigationItem(
+                    label = stringResource(if (showAllColours) R.string.fewer_colours else R.string.more_colours),
+                    diagonalArrow = false,
+                    onClick = { showAllColours = !showAllColours }
                 )
             }
 

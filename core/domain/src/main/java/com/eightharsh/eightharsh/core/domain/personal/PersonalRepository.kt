@@ -29,6 +29,15 @@ interface PersonalRepository {
     val showCalendar: Flow<Boolean>
     suspend fun setShowCalendar(value: Boolean)
 
+    /** Folder (a document-tree URI) that eight backs up to once a week, or null when automatic backup is off. */
+    val autoBackupFolder: Flow<String?>
+    /** When the last automatic backup was written (epoch millis), or null if none yet. */
+    val lastAutoBackup: Flow<Long?>
+    /** Turns automatic backup on for [folder] (and backs up straight away), or off when null. */
+    suspend fun setAutoBackupFolder(folder: String?)
+    /** Writes one backup into the chosen folder now and keeps the newest few. */
+    suspend fun runAutoBackup()
+
     val lifeProfile: Flow<LifeProfile?>
     val showLifeClock: Flow<Boolean>
     suspend fun setLifeProfile(profile: LifeProfile?)

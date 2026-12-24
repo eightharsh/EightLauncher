@@ -37,7 +37,7 @@ object DefaultSettings {
     const val WIDGET_ID = -1
 
     // Theme
-    // eight's own theme: Paper & Ink by day, Charcoal & Linen by night
+    // eight's own theme: charcoal with linen text, always dark
     const val THEME = 20
     const val SHOW_WALLPAPER = false
     const val BLACK_BACKGROUND = false

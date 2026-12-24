@@ -88,6 +88,9 @@ class PersonalSettingsViewModel @Inject constructor(
     fun notes(value: Boolean) { viewModelScope.launch { personal.setShowNotes(value) } }
     fun calendar(value: Boolean) { viewModelScope.launch { personal.setShowCalendar(value) } }
     fun shuffle(value: Boolean) { viewModelScope.launch { personal.setShuffleOnUnlock(value) } }
+    val autoBackupFolder = personal.autoBackupFolder.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val lastAutoBackup = personal.lastAutoBackup.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    suspend fun setAutoBackupFolder(folder: String?) = personal.setAutoBackupFolder(folder)
     suspend fun export() = personal.exportBackup()
     suspend fun restore(json: String) = personal.importBackup(json)
 }
@@ -341,7 +344,35 @@ fun BackupSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
             busy = false
         }
     }
-    SettingsNavigationItem(label = if (busy) "Working…" else "Export settings & notes", diagonalArrow = false, isTopOfGroup = true, onClick = { if (!busy) export.launch("eightharsh-backup.json") })
+    val autoFolder by viewModel.autoBackupFolder.collectAsState()
+    val lastAuto by viewModel.lastAutoBackup.collectAsState()
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            runCatching { viewModel.setAutoBackupFolder(uri.toString()) }
+                .onFailure { message = "Could not back up to that folder. Pick a folder on this phone or one that syncs, like Drive." }
+            busy = false
+        }
+    }
+    SettingsSwitch(
+        label = "Back up every week",
+        checked = autoFolder != null,
+        onCheckedChange = { on ->
+            if (on) pickFolder.launch(null) else scope.launch { runCatching { viewModel.setAutoBackupFolder(null) } }
+        },
+        isTopOfGroup = true
+    )
+    Text(
+        text = when {
+            autoFolder == null -> "Saves a copy to a folder you choose. Pick one that syncs, like Drive, so it survives a lost phone."
+            lastAuto != null -> "Last backup ${java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm").format(java.time.Instant.ofEpochMilli(lastAuto!!).atZone(java.time.ZoneId.systemDefault()))}. Keeps the newest four in ${folderName(autoFolder!!)}."
+            else -> "Backing up to ${folderName(autoFolder!!)}…"
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+    )
+    SettingsNavigationItem(label = if (busy) "Working…" else "Export settings & notes", diagonalArrow = false, onClick = { if (!busy) export.launch("eight-backup.json") })
     SettingsNavigationItem(label = "Restore settings & notes", diagonalArrow = false, isBottomOfGroup = true, onClick = { if (!busy) restore.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
     pending?.let { json -> AlertDialog(
         onDismissRequest = { if (!busy) pending = null },
@@ -358,3 +389,7 @@ fun BackupSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     ) }
     message?.let { text -> AlertDialog(onDismissRequest = { message = null }, text = { Text(text) }, confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } }) }
 }
+
+/** "Drive/eight" from a document-tree URI like content://…/tree/primary%3ADocuments%2Feight. */
+private fun folderName(tree: String): String =
+    android.net.Uri.decode(tree.substringAfterLast("/tree/")).substringAfter(":").ifBlank { "the chosen folder" }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- The start screen matches the eight theme: paper by day (charcoal at night, values-night) -->
-    <color name="splash_background">#FFF4EFE6</color>
+    <!-- The start screen matches the eight theme: charcoal -->
+    <color name="splash_background">#FF242628</color>
     <color name="DeepTeal" tools:ignore="UnusedResources">#004C4C</color>
     <color name="LightTeal" tools:ignore="UnusedResources">#66B2B2</color>
     <color name="Seafoam" tools:ignore="UnusedResources">#B2D8D8</color>

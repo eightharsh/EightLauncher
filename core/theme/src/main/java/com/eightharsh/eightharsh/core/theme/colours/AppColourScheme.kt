@@ -35,7 +35,7 @@ enum class AppColourScheme(val id: Int, val seedColor: Color? = null) {
     CHARCOAL_LINEN(18, Color(0xFFA8B8A0)),
     PAPER_INK(19, Color(0xFF8C5133)),
 
-    /** eight's own theme: Paper & Ink by day, Charcoal & Linen by night, following the phone's dark mode. */
+    /** eight's own theme: always dark — charcoal with linen text. */
     EIGHT(20, Color(0xFFD1BD9F));
 
     companion object {
@@ -53,9 +53,10 @@ enum class AppColourScheme(val id: Int, val seedColor: Color? = null) {
             EIGHT,
             CHARCOAL_LINEN,
             PAPER_INK,
-            ESCAPE_THEME,
             SYSTEM,
             WALLPAPER,
+            ESCAPE_THEME,
+            MONOCHROME,
             RED,
             ORANGE,
             YELLOW,
@@ -64,7 +65,6 @@ enum class AppColourScheme(val id: Int, val seedColor: Color? = null) {
             BLUE,
             PURPLE,
             PINK,
-            MONOCHROME,
         )
     }
 }
@@ -82,7 +82,7 @@ fun AppColourScheme.resolveColorScheme(): ColorScheme {
  * generating a scheme from a seed evaluates ~50 HCT colours and shouldn't run every recomposition.
  */
 fun AppColourScheme.resolveColorScheme(context: Context, isDark: Boolean): ColorScheme {
-    if (this == AppColourScheme.EIGHT) return if (isDark) charcoalLinen else paperInk
+    if (this == AppColourScheme.EIGHT) return charcoalLinen
     if (this == AppColourScheme.CHARCOAL_LINEN && isDark) return charcoalLinen
     if (this == AppColourScheme.PAPER_INK && !isDark) return paperInk
     return when (this) {
