@@ -44,9 +44,9 @@ fun EscapeHeader(
 ) {
     Row(
         modifier = Modifier
-            .clickable(onClick = { goBack() })
+            .clickable(onClickLabel = "Go back", onClick = { goBack() })
             .padding(
-                0.dp, if (padding) {
+                20.dp, if (padding) {
                     120.dp
                 } else {
                     0.dp
@@ -54,17 +54,7 @@ fun EscapeHeader(
             )
             .height(70.dp) // Set a fixed height for the header
     ) {
-        if (!hideBack) {
-            Icon(
-                Icons.AutoMirrored.Default.ArrowBack,
-                contentDescription = "Go Back",
-                tint = color,
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.CenterVertically)
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-        }
+        // No back arrow: the title itself goes back (and so does the phone's back gesture)
         AutoResizingText(
             text = title,
             style = MaterialTheme.typography.titleMedium,

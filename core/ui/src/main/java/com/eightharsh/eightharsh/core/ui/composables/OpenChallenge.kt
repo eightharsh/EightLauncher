@@ -134,8 +134,6 @@ fun OpenChallenge(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Icon(Icons.AutoMirrored.Default.ArrowBack, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
                     Text("Go back")
                 }
                 AnimatedVisibility(visible = remaining == 0, enter = fadeIn(), exit = fadeOut()) {

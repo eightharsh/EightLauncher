@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.rounded.ArrowOutward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,6 +62,19 @@ object SettingsType {
     val summary @Composable get() = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp)
 }
 
+/**
+ * A hairline above each row, inset to line up with the text, so it's clear where one option ends and the
+ * next begins without boxing anything in.
+ */
+@Composable
+fun Modifier.settingsDivider(): Modifier {
+    val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    return drawBehind {
+        val inset = SettingsRowInset.toPx()
+        drawLine(color, Offset(inset, 0f), Offset(size.width - inset, 0f), strokeWidth = 1.dp.toPx())
+    }
+}
+
 @Composable
 internal fun SettingsRow(
     modifier: Modifier = Modifier,
@@ -69,6 +82,7 @@ internal fun SettingsRow(
 ) {
     Row(
         modifier = modifier
+            .settingsDivider()
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .padding(horizontal = SettingsRowInset, vertical = 10.dp),
@@ -130,17 +144,7 @@ fun SettingsNavigationItem(
 ) {
     SettingsRow(Modifier.clickable(onClick = onClick)) {
         SettingsLabel(label)
-        val iconModifier = Modifier.size(20.dp)
-        when {
-            replaceIconWhichCheck -> Icon(Icons.Rounded.Check, null, iconModifier, tint = MaterialTheme.colorScheme.onSurface)
-            else -> Icon(
-                // ↗ for things that open outside eight, › for pages inside it
-                if (diagonalArrow == true) Icons.Rounded.ArrowOutward else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = iconModifier.alpha(EightAlpha.MUTED),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        if (replaceIconWhichCheck) Icon(Icons.Rounded.Check, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -222,6 +226,7 @@ fun SettingsCategoryItem(
 ) {
     Row(
         modifier = Modifier
+            .settingsDivider()
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clickable(onClick = onClick)
@@ -247,14 +252,6 @@ fun SettingsCategoryItem(
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            modifier = Modifier
-                .size(20.dp)
-                .alpha(EightAlpha.MUTED),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
@@ -297,12 +294,6 @@ fun NotDefaultLauncher(
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 
