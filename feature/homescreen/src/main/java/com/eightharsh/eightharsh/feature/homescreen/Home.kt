@@ -204,7 +204,8 @@ fun HomeScreen(
                 isPm = isPm,
                 twelveHour = twelveHourClock,
                 showDate = showDate,
-                screenTime = if (showScreenTimeHome) formatScreenTime(totalUsage) else null,
+                // Only once there is something to say: "0s" first thing in the morning reads as noise
+                screenTime = if (showScreenTimeHome && totalUsage >= 60_000L) formatScreenTime(totalUsage) else null,
                 alignment = homeAlignment,
                 color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
                 onDayClick = {
