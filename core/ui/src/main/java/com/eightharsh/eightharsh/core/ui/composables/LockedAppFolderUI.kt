@@ -147,7 +147,7 @@ fun LockedAppFolderUI(
 fun LockedAppFolderUIPreview() {
     EscapeThemePreview {
         LockedAppFolderUI(
-            text = "Private Space",
+            text = "Private space",
             iconContentDescription = "Lock Private Space",
             subhead = "Private spaced is locked. Unlock to use your private apps.",
             unlockClick = {})

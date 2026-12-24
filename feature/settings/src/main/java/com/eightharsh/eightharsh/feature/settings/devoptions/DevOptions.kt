@@ -64,7 +64,7 @@ fun DevOptions(
 
             item(key = "force_stop") {
                 SettingsButton(
-                    label = "Force Stop",
+                    label = "Force stop",
                     onClick = {
                         exitProcess(0)
                     }
@@ -73,7 +73,7 @@ fun DevOptions(
 
             item(key = "replay_onboarding") {
                 SettingsButton(
-                    label = "Replay Onboarding",
+                    label = "Replay setup",
                     onClick = {
                         viewModel.requestReplayOnboarding()
                     }

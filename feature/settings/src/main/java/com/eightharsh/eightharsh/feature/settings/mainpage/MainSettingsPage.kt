@@ -197,18 +197,9 @@ fun MainSettingsPage(
                     label = stringResource(id = R.string.date),
                     checked = uiState.showDate,
                     isTopOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowDate(it)
-                    })
-            }
-
-            item(key = "screen_time_home") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.screen_time_on_home_screen),
-                    checked = uiState.showScreenTimeHome,
                     isBottomOfGroup = true,
                     onCheckedChange = {
-                        mainSettingsPageViewModel.setShowScreenTimeHome(it)
+                        mainSettingsPageViewModel.setShowDate(it)
                     })
             }
 
@@ -377,23 +368,33 @@ fun MainSettingsPage(
             //Screen time
             item(key = "screen_time_subhead") { EscapeSubhead(stringResource(R.string.screen_time)) }
 
+            // Every screen-time display in one place, each switch on = shown
+            item(key = "screen_time_page") {
+                SettingsSwitch(
+                    label = stringResource(id = R.string.screen_time_page),
+                    checked = !uiState.hideScreenTimePage,
+                    isTopOfGroup = true,
+                    onCheckedChange = { show ->
+                        mainSettingsPageViewModel.setHideScreenTimePage(!show)
+                    })
+            }
+
+            item(key = "screen_time_home") {
+                SettingsSwitch(
+                    label = stringResource(id = R.string.screen_time_on_home_screen),
+                    checked = uiState.showScreenTimeHome,
+                    onCheckedChange = {
+                        mainSettingsPageViewModel.setShowScreenTimeHome(it)
+                    })
+            }
+
             item(key = "screen_time_app") {
                 SettingsSwitch(
                     label = stringResource(id = R.string.screen_time_on_app),
                     checked = uiState.showScreenTimeApp,
-                    isTopOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowScreenTimeApp(it)
-                    })
-            }
-
-            item(key = "hide_screen_time_page") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.hide_screen_time_page),
-                    checked = uiState.hideScreenTimePage,
                     isBottomOfGroup = true,
                     onCheckedChange = {
-                        mainSettingsPageViewModel.setHideScreenTimePage(it)
+                        mainSettingsPageViewModel.setShowScreenTimeApp(it)
                     })
             }
 
