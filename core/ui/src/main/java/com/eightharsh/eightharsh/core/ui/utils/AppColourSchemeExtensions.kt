@@ -19,5 +19,6 @@ fun AppColourScheme.nameRes(): Int = when (this) {
     AppColourScheme.SYSTEM -> R.string.system
     AppColourScheme.CHARCOAL_LINEN -> R.string.charcoal_linen
     AppColourScheme.PAPER_INK -> R.string.paper_ink
-    AppColourScheme.ESCAPE_THEME -> R.string.eight_launcher
+    AppColourScheme.ESCAPE_THEME -> R.string.mist
+    AppColourScheme.EIGHT -> R.string.eight_launcher
 }

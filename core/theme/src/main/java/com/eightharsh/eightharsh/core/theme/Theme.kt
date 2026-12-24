@@ -33,7 +33,7 @@ fun EscapeTheme(
     content: @Composable (() -> Unit)
 ) {
     val context = LocalContext.current
-    val colorScheme by themeViewModel.theme.collectAsState(AppColourScheme.SYSTEM)
+    val colorScheme by themeViewModel.theme.collectAsState(AppColourScheme.EIGHT)
     val blackBackground by themeViewModel.blackBackground.collectAsState(initial = false)
     val nightMode by themeViewModel.nightMode.collectAsState(initial = 0)
     val font by themeViewModel.font.collectAsState("Jost") // Must match DefaultSettings.FONT

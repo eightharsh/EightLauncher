@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Android 14+: exactly the system's surface colour, which the System theme also uses -->
-    <color name="splash_background">@android:color/system_surface_light</color>
-</resources>

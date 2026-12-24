@@ -37,8 +37,8 @@ object DefaultSettings {
     const val WIDGET_ID = -1
 
     // Theme
-    // System (Material You): new installs take the phone's own colours, so eight looks like part of it
-    const val THEME = 12
+    // eight's own theme: Paper & Ink by day, Charcoal & Linen by night
+    const val THEME = 20
     const val SHOW_WALLPAPER = false
     const val BLACK_BACKGROUND = false
     // eight's own typeface: a calm, classic geometric (after Futura) with clean numerals for the clock and countdown
