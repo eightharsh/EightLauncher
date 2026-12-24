@@ -29,6 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -51,6 +53,7 @@ fun SettingsSingleChoiceSegmentedButtons(
     isBottomOfGroup: Boolean = false,
     enabled: Boolean = true
 ) {
+    val haptics = LocalHapticFeedback.current
     LabelAndChoices(
         modifier = Modifier
             .fillMaxWidth()
@@ -80,7 +83,10 @@ fun SettingsSingleChoiceSegmentedButtons(
                 Column(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) { onSelectedIndexChange(index) }
+                        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
+                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onSelectedIndexChange(index)
+                        }
                         .padding(horizontal = ChoicePadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center

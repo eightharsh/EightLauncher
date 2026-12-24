@@ -32,6 +32,8 @@ import androidx.compose.animation.core.tween
 import com.eightharsh.eightharsh.core.theme.EightMotion
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.alpha
@@ -123,7 +125,13 @@ fun SettingsSwitch(
 ) {
     // Text only, like Home: the state is a word ("On" / "Off") rather than a switch graphic; the whole row toggles
     val emphasis by animateFloatAsState(if (checked) 1f else 0f, tween(EightMotion.QUICK), label = "switch")
-    SettingsRow(Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)) {
+    // A light tick on every change, so tapping a word feels as definite as flipping a switch.
+    // Goes through the view, so it follows the "Vibration on touch" setting.
+    val haptics = LocalHapticFeedback.current
+    SettingsRow(Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = { on ->
+        haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+        onCheckedChange(on)
+    })) {
         SettingsLabel(label)
         Text(
             text = if (checked) "On" else "Off",

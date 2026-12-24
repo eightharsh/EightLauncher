@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material3.Switch
 import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.clickable
@@ -168,11 +169,15 @@ private fun GroupRow(group: AppGroup, count: Int, onClick: () -> Unit) {
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { on ->
+                haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                onChange(on)
+            })
             .padding(vertical = 8.dp)
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
