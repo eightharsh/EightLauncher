@@ -18,12 +18,6 @@ class DevOptionsPageViewModel @Inject constructor(
     private val lockScreenUseCase: LockScreenUseCase,
     val navRouter: NavRouter
 ) : ViewModel() {
-    val firstTimeHelp = onboardingRepository.firstTimeHelp
-    fun setFirstTimeHelp(value: Boolean) {
-        viewModelScope.launch {
-            onboardingRepository.setFirstTimeHelp(value)
-        }
-    }
 
     val firstTime = onboardingRepository.firstTime
     fun setFirstTime(value: Boolean) {

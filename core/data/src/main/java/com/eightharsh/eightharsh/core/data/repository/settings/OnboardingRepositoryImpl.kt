@@ -17,8 +17,4 @@ class OnboardingRepositoryImpl @Inject constructor(
     override suspend fun setFirstTime(enabled: Boolean) {
         dataStore.edit { it[PreferencesKeys.FIRST_TIME] = enabled }
     }
-    override val firstTimeHelp: Flow<Boolean> = dataStore.data.map { it[PreferencesKeys.FIRST_TIME_HELP] ?: DefaultSettings.FIRST_TIME_HELP }
-    override suspend fun setFirstTimeHelp(enabled: Boolean) {
-        dataStore.edit { it[PreferencesKeys.FIRST_TIME_HELP] = enabled }
-    }
 }

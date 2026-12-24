@@ -198,49 +198,6 @@ fun SettingsButton(
     }
 }
 
-/** A row that can be swiped left to delete. */
-@Composable
-fun SettingsSwipeableButton(
-    label: String,
-    onClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    isTopOfGroup: Boolean = false,
-    isBottomOfGroup: Boolean = false,
-    fontFamily: FontFamily? = MaterialTheme.typography.bodyMedium.fontFamily,
-    deleteIconContentDescription: String
-) {
-    val dismissState = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.5f })
-
-    LaunchedEffect(dismissState.currentValue) {
-        if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) onDeleteClick()
-    }
-
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = true,
-        backgroundContent = {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(horizontal = SettingsRowInset),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Icon(Icons.Default.Delete, deleteIconContentDescription, tint = MaterialTheme.colorScheme.onErrorContainer)
-            }
-        }
-    ) {
-        SettingsRow(
-            Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .clickable(onClick = onClick)
-        ) {
-            SettingsLabel(label, fontFamily = fontFamily, singleLine = true)
-        }
-    }
-}
-
 /**
  * A category on the main Settings page: its name, and a short line saying what's inside, so you can find
  * a setting without opening every page.

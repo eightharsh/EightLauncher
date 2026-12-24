@@ -15,7 +15,6 @@ object DefaultSettings {
     const val SHOW_STATUS_BAR = true
     const val SHOW_SCREEN_TIME_HOME = true
     const val SHOW_SCREEN_TIME_APP = true
-    const val FIRST_TIME_HELP = true
     const val HOME_V_ALIGNMENT = "Center"
     const val HOME_ALIGNMENT = "Left"
 

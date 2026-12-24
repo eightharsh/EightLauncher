@@ -8,7 +8,6 @@
     <string name="yellow">Yellow</string>
     <string name="green">Green</string>
     <string name="orange">Orange</string>
-    <string name="system">System</string>
     <string name="phone_colours">Phone colours</string>
     <string name="auto">Auto</string>
     <string name="mode">Mode</string>
@@ -20,45 +19,33 @@
     <string name="pitch_black">Black</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
-    <string name="black_background">Black background</string>
     <string name="background">Background</string>
     <string name="colorful">Theme</string>
     <string name="colours">Colours</string>
 
     <!-- Privacy -->
-    <string name="allow">Allow</string>
-    <string name="deny">Deny</string>
     <string name="read_privacy_policy">Privacy policy</string>
 
     <!-- All apps strings -->
-    <string name="all_apps">All apps</string>
     <string name="uninstall">Uninstall</string>
     <string name="hide">Hide</string>
     <string name="add_to_fav">Add to favourites</string>
     <string name="rem_from_fav">Remove from favourites</string>
     <string name="add_open_challenge">Pause before opening</string>
     <string name="app_info">App info</string>
-    <string name="search">Search</string>
-    <string name="unlock_private_space">Unlock private space</string>
     <string name="unlock">Unlock</string>
     <string name="secure_folder_is_locked">Secure folder is locked, Unlock to use apps.</string>
     <string name="private_space_is_locked">Private spaced is locked, Unlock to use apps.</string>
     <string name="lock_private_space">Lock private space</string>
     <string name="private_space">Private space</string>
-    <string name="private_space_settings">Private space settings</string>
-    <string name="private_space_search_term">pri</string>
 
     <!-- Work Profile strings -->
     <string name="work_profile">Work apps</string>
     <string name="unpause">Unpause</string>
-    <string name="lock_work_profile">Pause work apps</string>
-    <string name="work_apps_are_paused">Work apps are paused</string>
     <string name="pause_work_apps">Pause work apps</string>
     <string name="work_apps_are_paused_you_wont_recieve_notifications">Work apps are paused. You won\'t receive notifications from them.</string>
 
     <!-- Hidden Apps strings-->
-    <string name="hidden_apps">Hidden apps</string>
-    <string name="swipe_to_show_app">Swipe to unhide app</string>
 
     <!-- Settings strings-->
     <string name="settings">Settings</string>
@@ -71,7 +58,6 @@
     <string name="search_box">Search box</string>
     <string name="widget">Widget</string>
     <string name="remove_widget">Remove widget</string>
-    <string name="alignments">Alignments</string>
     <string name="choose_font">Font</string>
     <string name="select_widget">Select widget</string>
     <string name="manage_open_challenges">Pause before apps</string>
@@ -82,46 +68,26 @@
     <string name="show_clock">Clock</string>
     <string name="height">Height</string>
     <string name="width">Width</string>
-    <string name="big_clock">Big clock</string>
-    <string name="home">Home</string>
-    <string name="apps">Apps</string>
     <string name="font">Font</string>
     <string name="theme">Theme</string>
     <string name="screen_time_on_app">Time next to app names</string>
     <string name="screen_time_on_home_screen">Today\'s total next to the date</string>
-    <string name="hide_private_space_in_search">Hidden private space</string>
     <string name="haptic_feedback">Vibration on touch</string>
-    <string name="done">Done</string>
-    <string name="show_wallpaper">Show wallpaper</string>
     <string name="match_system_wallpaper">Match phone wallpaper</string>
     <string name="date">Date</string>
-    <string name="home_screen_options">Home screen options</string>
     <string name="show_status_bar">Status bar</string>
-    <string name="screen_time">Screen time</string>
-    <string name="other">Other</string>
-    <string name="general">General</string>
     <string name="reset_to_default">Reset to default</string>
-    <string name="remove">Remove</string>
     <string name="twelve_hour_clock_setting">12-hour clock</string>
     <string name="screen_time_page">Screen time page</string>
-    <string name="hide_screen_time_page">Hide screen time page</string>
     <string name="show_hidden_apps_in_search">Show hidden apps in search</string>
     <string name="manage_favourite_apps">Manage favourite apps</string>
     <string name="apps_list_auto_search">Open search automatically</string>
     <string name="font_licences">Font licences</string>
     <string name="double_tap_to_lock">Double tap to lock</string>
     <string name="enable_accessibility">Grant accessibility permission</string>
-    <string name="accessibility_not_granted_msg">Please grant accessibility permission in settings</string>
     <string name="launcher_must_be_default_to_pause_or_unpause_work_apps">Launcher must be set as deafault to pause or unpause work apps</string>
 
     <!-- First time strings -->
-    <string name="continue_str">Continue</string>
-    <string name="most_people_waste">Most people waste over</string>
-    <string name="hours_every_day">hours every day on their phone</string>
-    <string name="thats">That\'s</string>
-    <string name="every_week">days straight every week</string>
-    <string name="adds_to">That adds to</string>
-    <string name="years_straight">years straight</string>
     <string name="choose_your_favourite_apps">Choose your favourite apps</string>
     <string name="set_launcher">Set as default launcher</string>
     <string name="already_default">Already default</string>
@@ -129,23 +95,16 @@
     <string name="stop_going_back">So the Home button brings you here, not back to your old home screen.</string>
     <string name="escape_not_default">eight isn\'t default launcher</string>
     <string name="exiting_apps_will_take_you_home">Exiting apps will take you to the default launcher</string>
-    <string name="swipe_for_all_apps">Swipe for all apps</string>
-    <string name="hold_for_settings">Hold for settings</string>
     <string name="accessibility_title">Double tap to lock</string>
     <string name="accessibility_description">Double tap Home to turn the screen off. This needs the accessibility permission; you can also turn it on later in Settings.</string>
     <string name="grant_accessibility">Allow</string>
     <string name="all_setup">All set</string>
-    <string name="lets_go">Let\'s go</string>
-    <string name="you_spend_too_long_scrolling">You spend too long scrolling</string>
     <string name="eight_launcher_replaces_your_homescreen">eight replaces your home screen with a more minimal one so social media apps are less tempting</string>
 
     <!-- Screen time dashboard -->
-    <string name="of_your_day_spent_on_your_phone">Of your day spent on your phone</string>
-    <string name="higher_we_rec">Higher than we recommend</string>
     <string name="no_apps_used">No apps opened yet!</string>
 
     <string name="accessibility_service_description">Allows the app to turn off the screen.</string>
-    <string name="back">Back</string>
     <string name="launch_secure_folder">Secure Folder</string>
     <string name="enable_secure_folder_on_settings">Enable the Secure Folder in settings</string>
     <string name="charcoal_linen">Charcoal &amp; Linen</string>

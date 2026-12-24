@@ -20,7 +20,6 @@ object PreferencesKeys {
     val SHOW_STATUS_BAR = booleanPreferencesKey(name = "show_status_bar")
     val SHOW_SCREEN_TIME_HOME = booleanPreferencesKey(name = "show_screen_time_home")
     val SHOW_SCREEN_TIME_APP = booleanPreferencesKey(name = "show_screen_time_app")
-    val FIRST_TIME_HELP = booleanPreferencesKey(name = "first_time_help")
     val HOME_V_ALIGNMENT = stringPreferencesKey(name = "home_v_alignment")
     val HOME_ALIGNMENT = stringPreferencesKey(name = "home_alignment")
 

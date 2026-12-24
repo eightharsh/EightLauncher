@@ -92,7 +92,6 @@ private class SharedPreferencesToDataStoreMigration(
         migrateBoolean("screenTimeOnHome", PreferencesKeys.SHOW_SCREEN_TIME_HOME)
         migrateString("font", PreferencesKeys.FONT)
         migrateBoolean("FirstTime", PreferencesKeys.FIRST_TIME)
-        migrateBoolean("FirstTimeAppDrawHelp", PreferencesKeys.FIRST_TIME_HELP)
         migrateBoolean("searchHiddenPrivateSpace", PreferencesKeys.HIDE_PRIVATE_SPACE)
         migrateBoolean("ShowDate", PreferencesKeys.SHOW_DATE)
         migrateBoolean("TwelveHourClock", PreferencesKeys.TWELVE_HOUR_CLOCK)

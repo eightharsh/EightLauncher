@@ -4,8 +4,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val escapeRed = Color(172, 43, 43)
-val escapeGreen = Color(43, 172, 61)
 
 val darkSchemeEscapeTheme = darkColorScheme(
     primary = Color(0xFFCEF4F4),

@@ -182,7 +182,6 @@ fun MainPagerScreen(
                 onLongClickLabel = "",
                 onLongClick = {
                     viewModel.openSettings()
-                    viewModel.setFirstTimeHelp(false)
                 },
                 indication = null,
                 interactionSource = viewModel.interactionSource,
@@ -203,7 +202,6 @@ fun MainPagerScreen(
                 onAppLongClick = handleAppLongClick,
                 onHomeLongClick = {
                     viewModel.openSettings()
-                    viewModel.setFirstTimeHelp(false)
                 },
                 onSwipeUp = {
                     coroutineScope.launch {

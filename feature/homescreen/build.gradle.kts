@@ -16,5 +16,4 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:model"))
 
-    implementation(libs.androidx.appcompat)
 }

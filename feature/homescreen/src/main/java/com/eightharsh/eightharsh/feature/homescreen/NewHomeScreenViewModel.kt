@@ -69,7 +69,6 @@ class NewHomeScreenViewModel @Inject constructor(
     val showDate = clockRepository.showDate
     val showScreenTimeHome = screenTimeSettingsRepository.showScreenTimeHome
     val showScreenTimeApp = screenTimeSettingsRepository.showScreenTimeApp
-    val firstTimeHelp = onboardingRepository.firstTimeHelp
     val hapticFeedBackEnabled = launcherBehaviorRepository.hapticFeedBackEnabled
     val showWallpaper = appearanceRepository.showWallpaper
 

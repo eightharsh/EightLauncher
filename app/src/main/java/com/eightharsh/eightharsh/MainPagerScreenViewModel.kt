@@ -100,11 +100,6 @@ class MainPagerScreenViewModel @Inject constructor(
 
     fun managedProfileExists(type: ManagedProfileType): Boolean = managedProfileExistsUseCase(type)
     fun isManagedProfileSupported(type: ManagedProfileType): Boolean = isManagedProfileSupportedUseCase(type)
-    fun setFirstTimeHelp(value: Boolean) {
-        viewModelScope.launch {
-            onboardingRepository.setFirstTimeHelp(value)
-        }
-    }
 
     val hideScreenTimePage = screenTimeSettingsRepository.hideScreenTimePage.stateIn(
         scope = viewModelScope,

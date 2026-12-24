@@ -12,7 +12,6 @@ android {
 
 dependencies {
     implementation(libs.compose.google.fonts)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.compose.animation.core)
     implementation(libs.google.android.material)

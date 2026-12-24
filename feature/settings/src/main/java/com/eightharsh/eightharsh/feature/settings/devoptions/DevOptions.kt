@@ -32,7 +32,6 @@ fun DevOptions(
     goBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val firstTimeHelp by viewModel.firstTimeHelp.collectAsState(initial = DefaultSettings.FIRST_TIME_HELP)
     val firstTime by viewModel.firstTime.collectAsState(initial = DefaultSettings.FIRST_TIME)
     val doubleTapToLock by viewModel.doubleTapToLock.collectAsState(initial = DefaultSettings.DOUBLE_TAP_TO_LOCK)
 
@@ -53,11 +52,8 @@ fun DevOptions(
             item(key = "first_time") {
                 SettingsSwitch(
                     "First time",
-                    firstTimeHelp && firstTime,
-                    onCheckedChange = {
-                        viewModel.setFirstTimeHelp(it)
-                        viewModel.setFirstTime(it)
-                    },
+                    firstTime,
+                    onCheckedChange = { viewModel.setFirstTime(it) },
                     isTopOfGroup = true
                 )
             }
