@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -57,15 +58,12 @@ internal val SettingsRowInset = 20.dp
  * of options reads as a list rather than a wall of big words.
  */
 object SettingsType {
-    val title @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 20.sp, lineHeight = 26.sp)
-    val label @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 18.sp, lineHeight = 24.sp)
+    val title @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium)
+    val label @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium)
     val summary @Composable get() = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp)
 }
 
-/**
- * A hairline above each row, inset to line up with the text, so it's clear where one option ends and the
- * next begins without boxing anything in.
- */
+/** A hairline above a group, inset to line up with the text (used between groups, not between rows). */
 @Composable
 fun Modifier.settingsDivider(): Modifier {
     val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
@@ -82,10 +80,9 @@ internal fun SettingsRow(
 ) {
     Row(
         modifier = modifier
-            .settingsDivider()
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = SettingsRowInset, vertical = 10.dp),
+            .heightIn(min = 60.dp)
+            .padding(horizontal = SettingsRowInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
@@ -140,10 +137,15 @@ fun SettingsNavigationItem(
     replaceIconWhichCheck: Boolean = false,
     onClick: () -> Unit,
     isTopOfGroup: Boolean = false,
-    isBottomOfGroup: Boolean = false
+    isBottomOfGroup: Boolean = false,
+    summary: String? = null
 ) {
     SettingsRow(Modifier.clickable(onClick = onClick)) {
-        SettingsLabel(label)
+        if (summary == null) SettingsLabel(label) else Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(label, style = SettingsType.label, color = MaterialTheme.colorScheme.onSurface)
+            // The current value, like the phone's Settings ("Vivid", "120 Hz")
+            Text(summary, style = SettingsType.summary, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        }
         if (replaceIconWhichCheck) Icon(Icons.Rounded.Check, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
     }
 }
@@ -222,17 +224,21 @@ fun SettingsSwipeableButton(
 fun SettingsCategoryItem(
     title: String,
     summary: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     Row(
         modifier = Modifier
-            .settingsDivider()
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = 72.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = SettingsRowInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.width(20.dp))
+        }
         Column(
             Modifier
                 .weight(1f)
@@ -253,6 +259,18 @@ fun SettingsCategoryItem(
             )
         }
     }
+}
+
+/** A line between groups of rows (the main Settings page), like the phone's own Settings. */
+@Composable
+fun SettingsGroupDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .height(1.dp)
+            .settingsDivider()
+    )
 }
 
 /** Spacer 30.dp height */

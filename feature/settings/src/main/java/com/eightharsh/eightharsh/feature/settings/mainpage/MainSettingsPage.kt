@@ -18,6 +18,21 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.eightharsh.eightharsh.core.theme.EightMotion
 import com.eightharsh.eightharsh.core.ui.composables.SettingsCategoryItem
+import com.eightharsh.eightharsh.core.ui.composables.SettingsGroupDivider
+import com.eightharsh.eightharsh.core.ui.utils.nameRes
+import com.eightharsh.eightharsh.core.theme.ThemeViewModel
+import com.eightharsh.eightharsh.core.common.DefaultSettings
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -69,7 +84,8 @@ import com.eightharsh.eightharsh.core.ui.composables.SettingsSwitch
 fun MainSettingsPage(
     goBack: () -> Unit,
     onNavigate: (AppNavKey) -> Unit,
-    mainSettingsPageViewModel: MainSettingsPageViewModel = hiltViewModel()
+    mainSettingsPageViewModel: MainSettingsPageViewModel = hiltViewModel(),
+    themeViewModel: ThemeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -98,6 +114,8 @@ fun MainSettingsPage(
     }
 
     val isDefaultLauncher by mainSettingsPageViewModel.isDefaultLauncher.collectAsState()
+    val currentTheme by themeViewModel.theme.collectAsState()
+    val currentFont by themeViewModel.font.collectAsState(initial = DefaultSettings.FONT)
 
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
     BackHandler(enabled = section != null) { section = null }
@@ -146,11 +164,16 @@ fun MainSettingsPage(
                                 }
 
                     item(key = "categories_top") { SettingsSmallSpacer() }
-                    SettingsSection.entries.forEach { category ->
+                    SettingsSection.entries.forEachIndexed { index, category ->
+                        // A line between groups of related categories, like the phone's own Settings
+                        if (index > 0 && SettingsSection.entries[index - 1].group != category.group) {
+                            item(key = "divider_${category.name}") { SettingsGroupDivider() }
+                        }
                         item(key = category.name) {
                             SettingsCategoryItem(
                                 title = category.title,
                                 summary = category.summary,
+                                icon = category.icon,
                                 onClick = { section = category }
                             )
                         }
@@ -172,7 +195,8 @@ fun MainSettingsPage(
                     item(key = "theme") {
                                     SettingsNavigationItem(
                                         label = stringResource(id = R.string.theme),
-                                        false,
+                                        diagonalArrow = false,
+                                        summary = stringResource(currentTheme.nameRes()),
                                         isTopOfGroup = true,
                                         onClick = { onNavigate(AppNavKey.Settings.Theme) })
                                 }
@@ -180,7 +204,8 @@ fun MainSettingsPage(
                     item(key = "font") {
                                     SettingsNavigationItem(
                                         label = stringResource(id = R.string.choose_font),
-                                        false,
+                                        diagonalArrow = false,
+                                        summary = currentFont,
                                         onClick = { onNavigate(AppNavKey.Settings.ChooseFont) })
                                 }
 
@@ -510,14 +535,14 @@ fun MainSettingsPage(
 }
 
 /** The main Settings page lists these; each opens its own short page. */
-enum class SettingsSection(val title: String, val summary: String) {
-    LOOK("Look", "Theme, font, status bar, vibration"),
-    HOME("Home", "Clock, date, calendar, widget, position"),
-    APPS("Apps", "Favourites, hidden apps, groups"),
-    SEARCH("Search", "Search box and how it opens"),
-    GOALS("Goals", "Exam countdown, life clock"),
-    FOCUS("Focus", "Pause before apps, focus mode"),
-    SCREEN_TIME("Screen time", "Screen time page and totals"),
-    BACKUP("Backup", "Weekly backup, export, restore"),
-    ABOUT("About", "Default home app, licences, privacy")
+enum class SettingsSection(val title: String, val summary: String, val icon: ImageVector, val group: Int) {
+    LOOK("Look", "Theme, font, status bar, vibration", Icons.Outlined.Palette, 0),
+    HOME("Home", "Clock, date, calendar, widget, position", Icons.Outlined.Home, 0),
+    APPS("Apps", "Favourites, hidden apps, groups", Icons.Outlined.Apps, 0),
+    SEARCH("Search", "Search box and how it opens", Icons.Outlined.Search, 0),
+    GOALS("Goals", "Exam countdown, life clock", Icons.Outlined.Flag, 1),
+    FOCUS("Focus", "Pause before apps, focus mode", Icons.Outlined.HourglassEmpty, 1),
+    SCREEN_TIME("Screen time", "Screen time page and totals", Icons.Outlined.BarChart, 1),
+    BACKUP("Backup", "Weekly backup, export, restore", Icons.Outlined.Backup, 2),
+    ABOUT("About", "Default home app, licences, privacy", Icons.Outlined.Info, 2)
 }

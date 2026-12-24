@@ -1,5 +1,8 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.clickable
@@ -57,7 +60,7 @@ fun EscapeHeader(
         // No back arrow: the title itself goes back (and so does the phone's back gesture)
         AutoResizingText(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = color,
             modifier = Modifier.align(Alignment.CenterVertically)
         )
@@ -70,15 +73,28 @@ fun EscapeHeader(
  */
 @Composable
 fun EscapeSubhead(title: String) {
-    // A small plain heading in the accent colour, like Android's own Settings: no pill, no bounce
-    Text(
-        text = title,
-        color = MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.labelMedium,
+    // Like the phone's own Settings: a small bold heading with a line running to the edge ("Brightness ───")
+    val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    Row(
         modifier = Modifier
-            .padding(start = 20.dp, top = 30.dp, bottom = 10.dp)
-            .semantics { heading() }
-    )
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.semantics { heading() }
+        )
+        Box(
+            Modifier
+                .padding(start = 12.dp)
+                .weight(1f)
+                .height(1.dp)
+                .background(lineColor)
+        )
+    }
 }
 
 @Preview

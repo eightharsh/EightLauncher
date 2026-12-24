@@ -53,7 +53,6 @@ fun SettingsSingleChoiceSegmentedButtons(
 ) {
     LabelAndChoices(
         modifier = Modifier
-            .settingsDivider()
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else EightAlpha.FADED)

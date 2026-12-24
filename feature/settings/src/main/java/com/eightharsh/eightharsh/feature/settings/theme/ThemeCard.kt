@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import com.eightharsh.eightharsh.core.theme.colours.AppColourScheme
 import com.eightharsh.eightharsh.core.theme.colours.resolveColorScheme
 import com.eightharsh.eightharsh.core.ui.utils.nameRes
-import com.eightharsh.eightharsh.core.ui.composables.settingsDivider
 
 /**
  * One theme as a plain row: a small dot showing the theme's background with its text colour inside, the
@@ -52,8 +51,7 @@ fun ThemeCard(
 
     Row(
         modifier = modifier
-            .settingsDivider()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 60.dp)
             .selectable(selected = isSelected, role = Role.RadioButton) { onClick(scheme) }
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
