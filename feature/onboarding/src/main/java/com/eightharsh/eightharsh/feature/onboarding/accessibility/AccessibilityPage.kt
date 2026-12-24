@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.onboarding.accessibility
 
+import com.eightharsh.eightharsh.feature.onboarding.OnboardingPage
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -31,34 +32,11 @@ fun AccessibilityPage(
 ) {
     val context = LocalContext.current
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .padding(start = 30.dp, end = 30.dp)
+    OnboardingPage(
+        title = stringResource(R.string.accessibility_title),
+        description = stringResource(R.string.accessibility_description),
+        modifier = modifier
     ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState())
-        ) {
-            Text(
-                stringResource(R.string.accessibility_title),
-                Modifier,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Start
-            )
-
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                stringResource(R.string.accessibility_description),
-                Modifier,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Start,
-                lineHeight = 32.sp
-            )
-
-            Spacer(Modifier.height(20.dp))
 
             SettingsNavigationItem(
                 label = stringResource(R.string.grant_accessibility), onClick = {
@@ -67,9 +45,6 @@ fun AccessibilityPage(
                     context.startActivity(intent)
                 }, diagonalArrow = true, isTopOfGroup = true, isBottomOfGroup = true
             )
-
-            Spacer(Modifier.height(50.dp))
-        }
     }
 }
 

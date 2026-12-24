@@ -11,7 +11,6 @@ import jakarta.inject.Inject
  */
 enum class OnboardingScreen {
     WELCOME,
-    STATISTICS,
     FAVORITES,
     DEFAULT_LAUNCHER,
     ACCESSIBILITY,
@@ -35,7 +34,7 @@ class GetOnboardingScreenUseCase @Inject constructor(
      * Executes the use case to retrieve the ordered list of onboarding screens.
      *
      * The logic for screen inclusion is as follows:
-     * - [OnboardingScreen.WELCOME], [OnboardingScreen.STATISTICS], [OnboardingScreen.FAVORITES],
+     * - [OnboardingScreen.WELCOME], [OnboardingScreen.FAVORITES],
      *   and [OnboardingScreen.DEFAULT_LAUNCHER] are always included.
      * - [OnboardingScreen.ACCESSIBILITY] is included for devices running Android P (API 28) or higher.
      * - [OnboardingScreen.FINISHED] is always included as the final step.
@@ -47,7 +46,6 @@ class GetOnboardingScreenUseCase @Inject constructor(
 
         val screens = listOfNotNull(
             OnboardingScreen.WELCOME,
-            OnboardingScreen.STATISTICS,
             OnboardingScreen.FAVORITES,
             OnboardingScreen.DEFAULT_LAUNCHER,
             if (showAccessibility) OnboardingScreen.ACCESSIBILITY else null,

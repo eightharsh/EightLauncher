@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.onboarding.launcher
 
+import com.eightharsh.eightharsh.feature.onboarding.OnboardingPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -38,33 +39,13 @@ fun DefaultLauncherPage(
     // To show the default launcher prompt, the activity must be started for a result so this is required instead of Context.startActivity
     val roleLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
-    ) { _ -> }
+    ) { _ -> viewModel.updateLauncherStatus() } // show the tick as soon as you come back from the prompt
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .padding(start = 30.dp, end = 30.dp)
+    OnboardingPage(
+        title = stringResource(R.string.set_escape),
+        description = stringResource(R.string.stop_going_back),
+        modifier = modifier
     ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState())
-        ) {
-            Text(
-                stringResource(R.string.set_escape),
-                Modifier,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Start
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.stop_going_back),
-                Modifier,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Start,
-                lineHeight = 32.sp
-            )
-            Spacer(Modifier.height(20.dp))
             if (!isDefaultLauncher) {
                 SettingsNavigationItem(
                     label = stringResource(R.string.set_launcher),
@@ -89,8 +70,6 @@ fun DefaultLauncherPage(
                     isBottomOfGroup = true
                 )
             }
-            Spacer(Modifier.height(50.dp))
-        }
     }
 }
 

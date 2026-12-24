@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.onboarding.favorites
 
+import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,34 +42,37 @@ fun FavoritesPage(
         showList = true
     }
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .padding(start = 30.dp, end = 30.dp)
-    ) {
-        if (showList) {
-            ReorderableSelectionLazyColumn(
-                items = installedApps,
-                selectedItems = favoriteApps,
-                id = { it.packageName },
-                label = { it.displayName },
-                title = stringResource(R.string.choose_your_favourite_apps),
-                reorderEnabled = true,
-                onItemMoved = { fromIndex, toIndex ->
-                    val app = favoriteApps[fromIndex]
-                    viewModel.reorderFavorite(app.packageName, fromIndex, toIndex)
-                },
-                onBackClicked = { },
-                hideBack = true,
-                topPadding = false,
-                titleColor = MaterialTheme.colorScheme.primary,
-                onItemSelected = { app, selected ->
-                    if (selected) {
-                        viewModel.removeFavorite(app.packageName)
-                    } else {
-                        viewModel.addFavorite(app.packageName)
-                    }
-                })
+    Column(modifier.fillMaxSize()) {
+        // Same header as every other step; the list scrolls under it
+        SheetHeader(
+            title = stringResource(R.string.choose_your_favourite_apps),
+            description = "These sit on Home. Hold and drag to reorder.",
+            modifier = Modifier.padding(horizontal = 30.dp)
+        )
+        Box(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = 30.dp)
+        ) {
+            if (showList) {
+                ReorderableSelectionLazyColumn(
+                    items = installedApps,
+                    selectedItems = favoriteApps,
+                    id = { it.packageName },
+                    label = { it.displayName },
+                    reorderEnabled = true,
+                    onItemMoved = { fromIndex, toIndex ->
+                        val app = favoriteApps[fromIndex]
+                        viewModel.reorderFavorite(app.packageName, fromIndex, toIndex)
+                    },
+                    onItemSelected = { app, selected ->
+                        if (selected) {
+                            viewModel.removeFavorite(app.packageName)
+                        } else {
+                            viewModel.addFavorite(app.packageName)
+                        }
+                    })
+            }
         }
     }
 }

@@ -1,35 +1,35 @@
 package com.eightharsh.eightharsh.feature.onboarding
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.eightharsh.eightharsh.core.common.DefaultSettings
 import com.eightharsh.eightharsh.core.domain.onboarding.OnboardingScreen
+import com.eightharsh.eightharsh.core.theme.EightMotion
 import com.eightharsh.eightharsh.core.ui.utils.doHapticFeedBack
 import com.eightharsh.eightharsh.feature.onboarding.accessibility.AccessibilityPage
 import com.eightharsh.eightharsh.feature.onboarding.favorites.FavoritesPage
-import com.eightharsh.eightharsh.core.common.DefaultSettings
 import com.eightharsh.eightharsh.feature.onboarding.finished.FinishedPage
 import com.eightharsh.eightharsh.feature.onboarding.launcher.DefaultLauncherPage
-import com.eightharsh.eightharsh.feature.onboarding.statistics.StatisticsPage
 import com.eightharsh.eightharsh.feature.onboarding.welcome.WelcomePage
 import kotlinx.coroutines.launch
 
@@ -56,17 +56,12 @@ fun Onboarding(
         }
     }
 
+    val pageSpec = tween<Float>(EightMotion.PAGE, easing = EightMotion.Emphasized)
+
     val onNext: () -> Unit = {
         if (pagerState.currentPage < screens.lastIndex) {
             doHapticFeedBack(haptics, hapticFeedbackEnabled)
-
-            coroutineScope.launch {
-                pagerState.animateScrollToPage(
-                    pagerState.currentPage + 1, animationSpec = tween(
-                        durationMillis = 500, easing = FastOutSlowInEasing
-                    )
-                )
-            }
+            coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1, animationSpec = pageSpec) }
         } else {
             viewModel.completeOnboarding()
         }
@@ -75,77 +70,46 @@ fun Onboarding(
     val onPrev: () -> Unit = {
         if (pagerState.currentPage > 0) {
             doHapticFeedBack(haptics, hapticFeedbackEnabled)
-
-            coroutineScope.launch {
-                pagerState.animateScrollToPage(
-                    pagerState.currentPage - 1, animationSpec = tween(
-                        durationMillis = 500, easing = FastOutSlowInEasing
-                    )
-                )
-            }
+            coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1, animationSpec = pageSpec) }
         }
     }
 
-
-    Scaffold(
-        modifier = modifier
+    // Same surface, header and motion as the rest of eight: a thin progress line, the page, then Back / Continue
+    Column(
+        modifier
             .fillMaxSize()
-            .background(
-                color = MaterialTheme.colorScheme.surface
-            )
-            .windowInsetsPadding(
-                insets = WindowInsets.displayCutout
-            )
-            .padding(
-                start = 0.dp,
-                end = 0.dp,
-                top = 30.dp
-            ),
-        topBar = {
-            OnboardingProgressBar(
-                currentPage = pagerState.currentPage,
-                totalPages = screens.size,
-                isScrollInProgress = pagerState.isScrollInProgress,
-                targetPage = pagerState.targetPage
-            )
-        },
-        bottomBar = {
-            // Bottom Panel
-            OnboardingBottomPanel(
-                modifier = Modifier,
-                showPrevButton = screens[pagerState.currentPage] != OnboardingScreen.WELCOME,
-                useTickNextButton = pagerState.currentPage == screens.lastIndex,
-                onPrevButtonClick = {
-                    onPrev()
-                },
-                onNextButtonClick = {
-                    onNext()
-                }
-            )
-        }
-    ) { innerPadding ->
-        // Pager
+            .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+    ) {
+        Spacer(Modifier.height(24.dp))
+        OnboardingProgressBar(currentPage = pagerState.currentPage, totalPages = screens.size)
+        Spacer(Modifier.height(28.dp))
+
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .graphicsLayer(),
-            userScrollEnabled = true,
-            beyondViewportPageCount = 2 // This keeps the "orbs" that are offset on the first page visible on the 2nd page cuz the first page is still loaded, I think this makes it look cleaner cuz there's no sharp edges
+                .fillMaxWidth()
+                .weight(1f),
+            beyondViewportPageCount = 1
         ) { page ->
-            val screen = screens[page]
-
-            when (screen) {
+            when (screens[page]) {
                 OnboardingScreen.WELCOME -> WelcomePage()
-                OnboardingScreen.STATISTICS -> StatisticsPage()
                 OnboardingScreen.FAVORITES -> FavoritesPage()
                 OnboardingScreen.DEFAULT_LAUNCHER -> DefaultLauncherPage()
                 OnboardingScreen.ACCESSIBILITY -> AccessibilityPage()
-                OnboardingScreen.FINISHED -> FinishedPage(
-                    isShown = pagerState.currentPage == screens.lastIndex
-                )
+                OnboardingScreen.FINISHED -> FinishedPage()
             }
         }
+
+        OnboardingBottomPanel(
+            showPrevButton = pagerState.currentPage > 0,
+            nextLabel = when (pagerState.currentPage) {
+                0 -> "Get started"
+                screens.lastIndex -> "Done"
+                else -> "Continue"
+            },
+            onPrevButtonClick = onPrev,
+            onNextButtonClick = onNext
+        )
     }
 }

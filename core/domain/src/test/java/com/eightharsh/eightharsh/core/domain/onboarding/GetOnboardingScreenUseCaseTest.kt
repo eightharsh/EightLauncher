@@ -12,7 +12,6 @@ class GetOnboardingScreenUseCaseTest {
 
     private val mandatoryScreens = listOf(
         OnboardingScreen.WELCOME,
-        OnboardingScreen.STATISTICS,
         OnboardingScreen.FAVORITES,
         OnboardingScreen.DEFAULT_LAUNCHER,
         OnboardingScreen.FINISHED,
