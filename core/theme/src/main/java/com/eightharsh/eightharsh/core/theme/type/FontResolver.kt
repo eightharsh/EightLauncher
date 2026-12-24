@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.theme.type
 
+import androidx.compose.ui.text.font.FontVariation
 import android.content.Context
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -15,6 +16,19 @@ private val provider = GoogleFont.Provider(
 
 @Suppress("DiscouragedApi")
 fun getFontFamily(context: Context, fontName: String): FontFamily {
+    if (fontName == "Jost") {
+        // Bundled, so eight's default font is there on the first frame, offline and without Google services.
+        // One variable file supplies every weight the app uses, instead of faking bold.
+        return FontFamily(
+            listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+                androidx.compose.ui.text.font.Font(
+                    R.font.jost,
+                    weight = weight,
+                    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+                )
+            }
+        )
+    }
     if (fontName == "Atkinson Hyperlegible") {
         return FontFamily(
             androidx.compose.ui.text.font.Font(R.font.atkinson_hyperlegible, FontWeight.Normal),

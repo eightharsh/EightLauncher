@@ -43,9 +43,9 @@ fun ChooseFont(
     val selectedFont by themeViewModel.font.collectAsState(initial = DefaultSettings.FONT)
 
     val fontNames = listOf(
-        "Atkinson Hyperlegible",
+        "Jost", // eight's default, listed first
         "Outfit",
-        "Jost",
+        "Atkinson Hyperlegible",
         "Inter",
         "Lexend",
         "Google Sans Flex",

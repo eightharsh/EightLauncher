@@ -36,7 +36,7 @@ fun EscapeTheme(
     val colorScheme by themeViewModel.theme.collectAsState(AppColourScheme.SYSTEM)
     val blackBackground by themeViewModel.blackBackground.collectAsState(initial = false)
     val nightMode by themeViewModel.nightMode.collectAsState(initial = 0)
-    val font by themeViewModel.font.collectAsState("Outfit") // Must match DefaultSettings.FONT
+    val font by themeViewModel.font.collectAsState("Jost") // Must match DefaultSettings.FONT
 
     val fontFamily = if(font != "System") {
         remember(fontName, font) {
