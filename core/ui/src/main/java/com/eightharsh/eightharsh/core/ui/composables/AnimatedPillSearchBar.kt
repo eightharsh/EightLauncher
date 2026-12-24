@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -82,21 +83,15 @@ fun AnimatedPillSearchBar(
     val width by animateDpAsState(
         targetValue = if (isExpanded) 280.dp else if (showLabel) 150.dp else 56.dp,
         label = "widthAnimation",
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow
+        // Grows smoothly with eight's standard motion; no bounce
+        animationSpec = tween(
+            com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD,
+            easing = com.eightharsh.eightharsh.core.theme.EightMotion.Emphasized
         )
     )
-    val interactionSource =  remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    var isMorphed by remember { mutableStateOf(false) }
-    val radius = if (showLabel) 28.dp else if (isMorphed || isPressed) 16.dp else 28.dp
-    val animatedRadius by animateDpAsState(
-        targetValue = radius,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessVeryLow
-        ),
-        label = "SearchBoxCornerAnimation"
-    )
+    val interactionSource = remember { MutableInteractionSource() }
+    // Always a full pill: the corners no longer squash to a box when pressed
+    val pillShape = RoundedCornerShape(28.dp)
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -120,26 +115,16 @@ fun AnimatedPillSearchBar(
     }
 
     Surface(
-        shape = RoundedCornerShape(animatedRadius),
+        shape = pillShape,
         modifier = modifier
             .width(width)
             .height(56.dp)
+            // Clip first, so the tap ripple stays inside the pill instead of drawing a square box behind it
+            .clip(pillShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
-                onClick = {
-                    if (!isMorphed) {
-                        isMorphed = true
-                        scope.launch {
-                            delay(200.milliseconds)
-                            isMorphed = false
-                        }
-                    } else {
-                        isMorphed = false
-                    }
-
-                    onExpandedChange(!isExpanded)
-                }
+                onClick = { onExpandedChange(!isExpanded) }
             ),
         color = pillColor
     ) {
