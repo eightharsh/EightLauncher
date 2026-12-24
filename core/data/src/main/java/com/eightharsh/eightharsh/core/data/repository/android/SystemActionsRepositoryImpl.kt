@@ -17,7 +17,6 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import com.eightharsh.eightharsh.core.data.system.AccessibilityEventManager
@@ -25,8 +24,6 @@ import com.eightharsh.eightharsh.core.domain.repository.android.SystemActionsRep
 import com.eightharsh.eightharsh.core.model.InstalledApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
-import java.io.File
-import java.io.FileOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject

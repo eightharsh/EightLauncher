@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh
 
+import androidx.compose.animation.core.tween
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -203,6 +204,19 @@ fun MainPagerScreen(
                 onHomeLongClick = {
                     viewModel.openSettings()
                     viewModel.setFirstTimeHelp(false)
+                },
+                onSwipeUp = {
+                    coroutineScope.launch {
+                        // Open search even if the page animation is interrupted
+                        try {
+                            viewModel.pagerState.animateScrollToPage(
+                                appsListPageIndex,
+                                animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.PAGE, easing = com.eightharsh.eightharsh.core.theme.EightMotion.Emphasized)
+                            )
+                        } finally {
+                            if (viewModel.pagerState.targetPage == appsListPageIndex) appsListViewModel.onSearchExpandedChanged(true)
+                        }
+                    }
                 },
                 widget = {
                     HomeWidgetSlot(

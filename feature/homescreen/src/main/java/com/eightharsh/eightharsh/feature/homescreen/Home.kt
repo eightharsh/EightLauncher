@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +48,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.eightharsh.eightharsh.core.common.DefaultSettings
@@ -67,6 +69,8 @@ fun HomeScreen(
     onAppClick: (app: InstalledApp) -> Unit = {},
     onAppLongClick: (app: InstalledApp) -> Unit = {},
     onHomeLongClick: () -> Unit = {},
+    /** Swipe up on Home (past the end of the apps): open search */
+    onSwipeUp: () -> Unit = {},
     homeViewModel: NewHomeScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -98,10 +102,20 @@ fun HomeScreen(
 
     val scrollState = rememberLazyListState()
 
-    // This is for the swipe down to get to quick settings thing
+    val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
+    // Swipe down past the top: notifications. Swipe up past the end: search.
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             var totalDrag = 0f
+            var upDrag = 0f
+            // Once per swipe: set when search opens, cleared when the finger lifts
+            var upFired = false
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                upDrag = 0f
+                upFired = false
+                return Velocity.Zero
+            }
 
             override fun onPostScroll(
                 consumed: Offset,
@@ -125,9 +139,18 @@ fun HomeScreen(
                         totalDrag = 0f
                         return available
                     }
+                } else if (source == NestedScrollSource.UserInput && available.y < 0) {
+                    totalDrag = 0f
+                    upDrag -= available.y
+                    if (upDrag > 150f && !upFired) {
+                        upFired = true
+                        currentOnSwipeUp()
+                    }
+                    if (upFired) return available
                 } else {
                     totalDrag = 0f
                 }
+                if (available.y >= 0) upDrag = 0f
                 return Offset.Zero
             }
         }

@@ -1,11 +1,10 @@
 package com.eightharsh.eightharsh.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import com.eightharsh.eightharsh.MainPagerScreenViewModel
 import com.eightharsh.eightharsh.core.ui.composables.HomeScreenBottomSheet
 
@@ -25,7 +24,7 @@ fun ParentBottomSheetOverlay(
             actions = bottomSheetActions,
             onDismissRequest = { viewModel.setBottomSheetVisible(false) },
             shortcutActions = shortcutActions,
-            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         )
     }
 }
