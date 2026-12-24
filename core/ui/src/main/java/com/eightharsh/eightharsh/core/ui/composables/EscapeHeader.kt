@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,27 +80,15 @@ fun EscapeHeader(
  */
 @Composable
 fun EscapeSubhead(title: String) {
-    Row(
-        modifier = Modifier.padding(0.dp, 30.dp, 0.dp, 2.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start
-    ) {
-        Card(
-            shape = CircleShape, colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ), modifier = Modifier.bouncyClickable{}
-        ) {
-            Box(
-                modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 10.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            }
-        }
-    }
+    // A small plain heading in the accent colour, like Android's own Settings: no pill, no bounce
+    Text(
+        text = title,
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier
+            .padding(start = 20.dp, top = 30.dp, bottom = 10.dp)
+            .semantics { heading() }
+    )
 }
 
 @Preview

@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.data.repository.android
 
+import com.eightharsh.eightharsh.core.common.LaunchOrigin
 import android.Manifest
 import android.app.ActivityOptions
 import android.app.WallpaperManager
@@ -157,7 +158,9 @@ class SystemActionsRepositoryImpl @Inject constructor(
     }
 
     override fun launchApp(app: InstalledApp) {
-        val options = ActivityOptions.makeBasic()
+        // Ask to open out of the tapped name. Android 13 and older honour this; Android 14+ only lets the
+        // built-in launcher animate launches and uses its standard open animation, but still gets the bounds.
+        val (options, sourceBounds) = LaunchOrigin.consume()
 
         try {
             val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
@@ -165,7 +168,7 @@ class SystemActionsRepositoryImpl @Inject constructor(
                 launcherApps.startMainActivity(
                     app.componentName,
                     app.user,
-                    Rect(),
+                    sourceBounds ?: Rect(),
                     options.toBundle()
                 )
             } else {

@@ -37,7 +37,8 @@ object DefaultSettings {
     const val WIDGET_ID = -1
 
     // Theme
-    const val THEME = 13
+    // System (Material You): new installs take the phone's own colours, so eight looks like part of it
+    const val THEME = 12
     const val SHOW_WALLPAPER = false
     const val BLACK_BACKGROUND = false
     const val FONT = "Outfit"

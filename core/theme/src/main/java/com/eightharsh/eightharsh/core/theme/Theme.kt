@@ -33,7 +33,7 @@ fun EscapeTheme(
     content: @Composable (() -> Unit)
 ) {
     val context = LocalContext.current
-    val colorScheme by themeViewModel.theme.collectAsState(AppColourScheme.ESCAPE_THEME)
+    val colorScheme by themeViewModel.theme.collectAsState(AppColourScheme.SYSTEM)
     val blackBackground by themeViewModel.blackBackground.collectAsState(initial = false)
     val nightMode by themeViewModel.nightMode.collectAsState(initial = 0)
     val font by themeViewModel.font.collectAsState("Outfit") // Must match DefaultSettings.FONT
@@ -68,7 +68,8 @@ fun EscapeTheme(
                 background = Color.Black,
                 surface = Color.Black,
             )
-        } else if (shouldBeDark) {
+        } else if (shouldBeDark && selectedScheme != AppColourScheme.SYSTEM) {
+            // eight's own themes sit on charcoal; the System theme keeps the phone's real background
             val charcoal = Color(0xFF242628)
             scheme.copy(background = charcoal, surface = charcoal, surfaceDim = charcoal)
         } else {

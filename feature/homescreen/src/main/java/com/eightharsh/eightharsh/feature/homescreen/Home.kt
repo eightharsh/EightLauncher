@@ -55,7 +55,6 @@ import com.eightharsh.eightharsh.core.model.InstalledApp
 import com.eightharsh.eightharsh.core.ui.DefaultSettingsUi
 import com.eightharsh.eightharsh.core.ui.R
 import com.eightharsh.eightharsh.core.ui.composables.Clock
-import com.eightharsh.eightharsh.core.ui.composables.FirstTimeHelp
 import com.eightharsh.eightharsh.core.ui.composables.GlanceWidget
 import com.eightharsh.eightharsh.core.ui.composables.HomeScreenItem
 import com.eightharsh.eightharsh.core.ui.utils.doHapticFeedBack
@@ -80,7 +79,6 @@ fun HomeScreen(
     val showDate by homeViewModel.showDate.collectAsState(initial = DefaultSettings.SHOW_DATE)
     val showScreenTimeHome by homeViewModel.showScreenTimeHome.collectAsState(initial = DefaultSettings.SHOW_SCREEN_TIME_HOME)
     val showScreenTimeApp by homeViewModel.showScreenTimeApp.collectAsState(initial = DefaultSettings.SHOW_SCREEN_TIME_APP)
-    val firstTimeHelp by homeViewModel.firstTimeHelp.collectAsState(initial = false)
     val homeAlignment by homeViewModel.homeAlignment.collectAsState(initial = DefaultSettingsUi.HOME_ALIGNMENT)
     val homeVAlignment by homeViewModel.homeVAlignment.collectAsState(initial = DefaultSettingsUi.HOME_V_ALIGNMENT)
     val hapticFeedbackEnabled by homeViewModel.hapticFeedBackEnabled.collectAsState(initial = DefaultSettings.HAPTIC_FEEDBACK)
@@ -306,23 +304,6 @@ fun HomeScreen(
                     screenTimeColor = if (showWallpaper) MaterialTheme.colorScheme.secondaryFixed else MaterialTheme.colorScheme.primary,
                     screenTimeAlpha = if (showWallpaper) 1f else EightAlpha.SECONDARY
                 )
-            }
-
-            item {
-                AnimatedVisibility(
-                    visible = firstTimeHelp,
-                    enter = slideInVertically() + fadeIn(),
-                    exit = slideOutVertically() + fadeOut()
-                ) {
-                    Column {
-                        Spacer(Modifier.height(15.dp))
-
-                        FirstTimeHelp(
-                            swipeForAllAppsText = stringResource(R.string.swipe_for_all_apps),
-                            holdForSettingsText = stringResource(R.string.hold_for_settings)
-                        )
-                    }
-                }
             }
 
             item {

@@ -24,7 +24,7 @@ class ThemeViewModel @Inject constructor(
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
-                initialValue = AppColourScheme.ESCAPE_THEME
+                initialValue = AppColourScheme.SYSTEM
             )
 
     fun setTheme(scheme: AppColourScheme) {
