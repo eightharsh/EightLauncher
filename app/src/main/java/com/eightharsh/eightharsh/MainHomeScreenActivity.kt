@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -207,6 +208,14 @@ class MainHomeScreenActivity : ComponentActivity() {
 
         if(!showWallpaper){
             Box(Modifier.background(color = MaterialTheme.colorScheme.surface).fillMaxSize())
+        }
+
+        // "Match phone wallpaper": keep the wallpaper the same colour eight draws, so the lock screen, recents
+        // and app-opening animations show the same charcoal (or whatever the theme is) as Home
+        val matchWallpaper by globalViewModel.matchWallpaper.collectAsState(initial = false)
+        val drawnColor = MaterialTheme.colorScheme.surface.toArgb()
+        LaunchedEffect(matchWallpaper, showWallpaper, drawnColor) {
+            if (matchWallpaper && !showWallpaper) globalViewModel.matchWallpaperTo(drawnColor)
         }
 
         Box(

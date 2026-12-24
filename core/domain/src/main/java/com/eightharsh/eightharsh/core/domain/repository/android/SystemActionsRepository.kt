@@ -34,7 +34,8 @@ interface SystemActionsRepository {
     /**
      * Sets a solid color as the system wallpaper for the home screen.
      */
-    fun setSolidColorWallpaper(color: Int)
+    /** Sets the home and lock screen wallpaper to one colour; false if the system refused. */
+    suspend fun setSolidColorWallpaper(color: Int): Boolean
 
     /**
      * Locks the device screen using the accessibility service.

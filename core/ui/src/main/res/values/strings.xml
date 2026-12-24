@@ -93,7 +93,7 @@
     <string name="haptic_feedback">Vibration on touch</string>
     <string name="done">Done</string>
     <string name="show_wallpaper">Show wallpaper</string>
-    <string name="match_system_wallpaper">Match system wallpaper with theme</string>
+    <string name="match_system_wallpaper">Match phone wallpaper</string>
     <string name="date">Date</string>
     <string name="home_screen_options">Home screen options</string>
     <string name="show_status_bar">Status bar</string>

@@ -20,6 +20,11 @@ interface AppearanceRepository {
     val blackBackground: Flow<Boolean>
     suspend fun setBlackBackground(enabled: Boolean)
     suspend fun setBackgroundMode(showWallpaper: Boolean, blackBackground: Boolean)
+    /** Keep the phone's wallpaper painted in eight's background colour */
+    val matchWallpaper: Flow<Boolean>
+    suspend fun setMatchWallpaper(enabled: Boolean)
+    val matchedWallpaperColor: Flow<Int?>
+    suspend fun setMatchedWallpaperColor(color: Int?)
     val nightMode: Flow<Int>
     suspend fun setNightMode(nightMode: Int)
 }

@@ -6,7 +6,5 @@ import jakarta.inject.Inject
 class SetWallpaperUseCase @Inject constructor(
     private val systemActionsRepository: SystemActionsRepository
 ) {
-    operator fun invoke(color: Int) {
-        systemActionsRepository.setSolidColorWallpaper(color)
-    }
+    suspend operator fun invoke(color: Int): Boolean = systemActionsRepository.setSolidColorWallpaper(color)
 }

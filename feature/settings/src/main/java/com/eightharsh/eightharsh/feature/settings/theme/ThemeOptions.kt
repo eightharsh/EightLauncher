@@ -42,10 +42,10 @@ import com.eightharsh.eightharsh.core.ui.R
 import com.eightharsh.eightharsh.core.ui.composables.EscapeHeader
 import com.eightharsh.eightharsh.core.ui.composables.EscapeSubhead
 import com.eightharsh.eightharsh.core.ui.composables.SettingsNavigationItem
+import com.eightharsh.eightharsh.core.ui.composables.SettingsSwitch
 import com.eightharsh.eightharsh.core.ui.composables.SettingsSingleChoiceSegmentedButtons
 import com.eightharsh.eightharsh.core.ui.composables.SettingsSmallSpacer
 import com.eightharsh.eightharsh.core.ui.composables.SettingsSpacer
-import com.eightharsh.eightharsh.core.ui.utils.toAndroidColor
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -73,14 +73,6 @@ fun ThemeOptions(
         1 -> true
         2 -> false
         else -> isSystemDark
-    }
-
-    val currentBackground = remember(scheme, isDark, blackBackground) {
-        if (blackBackground) {
-            Color.Black
-        } else {
-            scheme.resolveColorScheme(context, isDark).background
-        }
     }
 
     val selectableThemes = remember(showWallpaper) {
@@ -190,14 +182,14 @@ fun ThemeOptions(
                     exit = fadeOut(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD)) + shrinkVertically(tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD))
                 ) {
 
-                    SettingsNavigationItem(
+                    // Stays on: eight repaints the phone's wallpaper whenever its own background colour changes
+                    val matchWallpaper by themeViewModel.matchWallpaper.collectAsState(initial = false)
+                    SettingsSwitch(
                         label = stringResource(R.string.match_system_wallpaper),
+                        checked = matchWallpaper,
+                        onCheckedChange = { themeViewModel.setMatchWallpaper(it) },
                         isTopOfGroup = false,
-                        isBottomOfGroup = true,
-                        onClick = {
-                            themeViewModel.setWallpaper(currentBackground.toAndroidColor())
-                        },
-                        diagonalArrow = true
+                        isBottomOfGroup = true
                     )
                 }
             }

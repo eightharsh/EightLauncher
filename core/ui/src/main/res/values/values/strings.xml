@@ -66,7 +66,7 @@
     <string name="haptic_feedback">Haptic feedback</string>
     <string name="done">Done</string>
     <string name="syncLightDark">Sync with system light/dark</string>
-    <string name="match_system_wallpaper">Match system wallpaper with theme</string>
+    <string name="match_system_wallpaper">Match phone wallpaper</string>
     <string name="date">Date</string>
     <string name="home_screen_options">Home Screen Options</string>
     <string name="screen_time">Screen Time</string>

@@ -27,6 +27,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import java.io.FileOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -95,61 +97,20 @@ class SystemActionsRepositoryImpl @Inject constructor(
         return Intent(Settings.ACTION_HOME_SETTINGS)
     }
 
+    /** Paints the home and lock screen wallpaper one plain colour, directly (no crop screen to confirm). */
     @RequiresPermission(Manifest.permission.SET_WALLPAPER)
-    override fun setSolidColorWallpaper(color: Int) {
-        val wallpaperManager = WallpaperManager.getInstance(context)
-
-        val displayMetrics = context.resources.displayMetrics
-        val width = displayMetrics.widthPixels
-        val height = displayMetrics.heightPixels
-
-        val bitmap = createBitmap(width, height)
-        val canvas = Canvas(bitmap)
-        val paint = Paint().apply {
-            this.color = color
-            style = Paint.Style.FILL
-        }
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-
+    override suspend fun setSolidColorWallpaper(color: Int): Boolean = withContext(Dispatchers.IO) {
         try {
-            val cachePath = File(context.cacheDir, "images")
-            cachePath.mkdirs()
-            val file = File(cachePath, "solid_color_wallpaper.png")
-            val stream = FileOutputStream(file)
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-            stream.close()
-
-            val imageUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                file
+            val metrics = context.resources.displayMetrics
+            val bitmap = createBitmap(metrics.widthPixels, metrics.heightPixels).apply { eraseColor(color) }
+            WallpaperManager.getInstance(context).setBitmap(
+                bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
             )
-
-            val intent = wallpaperManager.getCropAndSetWallpaperIntent(imageUri).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            context.startActivity(intent)
-
-        } catch (_: IllegalArgumentException) {
-            try {
-                val cachePath = File(context.cacheDir, "images")
-                val file = File(cachePath, "solid_color_wallpaper.png")
-                val imageUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-
-                val fallbackIntent = Intent(Intent.ACTION_ATTACH_DATA).apply {
-                    addCategory(Intent.CATEGORY_DEFAULT)
-                    setDataAndType(imageUri, "image/*")
-                    putExtra("mimeType", "image/*")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(Intent.createChooser(fallbackIntent, "Set Wallpaper As:"))
-            } catch (fallbackEx: Exception) {
-                fallbackEx.printStackTrace()
-            }
+            bitmap.recycle()
+            true
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("Wallpaper", "Couldn't set the wallpaper", e)
+            false
         }
     }
 

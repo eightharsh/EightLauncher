@@ -42,6 +42,7 @@ object DefaultSettings {
     const val THEME = 20
     const val SHOW_WALLPAPER = false
     const val BLACK_BACKGROUND = false
+    const val MATCH_WALLPAPER = false
     // eight's own typeface: a calm, classic geometric (after Futura) with clean numerals for the clock and countdown
     const val FONT = "Jost"
     const val NIGHT_MODE_SYNC = 0

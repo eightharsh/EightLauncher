@@ -51,6 +51,18 @@ class AppearanceRepositoryImpl @Inject constructor(
             preferences[PreferencesKeys.BLACK_BACKGROUND] = blackBackground
         }
     }
+    override val matchWallpaper: Flow<Boolean> = dataStore.data.map { it[PreferencesKeys.MATCH_WALLPAPER] ?: DefaultSettings.MATCH_WALLPAPER }
+    override suspend fun setMatchWallpaper(enabled: Boolean) {
+        dataStore.edit {
+            it[PreferencesKeys.MATCH_WALLPAPER] = enabled
+            // Turning it on always paints once, even if the wallpaper was changed by hand since last time
+            it.remove(PreferencesKeys.MATCHED_WALLPAPER_COLOR)
+        }
+    }
+    override val matchedWallpaperColor: Flow<Int?> = dataStore.data.map { it[PreferencesKeys.MATCHED_WALLPAPER_COLOR] }
+    override suspend fun setMatchedWallpaperColor(color: Int?) {
+        dataStore.edit { if (color == null) it.remove(PreferencesKeys.MATCHED_WALLPAPER_COLOR) else it[PreferencesKeys.MATCHED_WALLPAPER_COLOR] = color }
+    }
     override val nightMode: Flow<Int> = dataStore.data.map { it[PreferencesKeys.NIGHT_MODE] ?: DefaultSettings.NIGHT_MODE }
     override suspend fun setNightMode(nightMode: Int) {
         dataStore.edit { preferences ->

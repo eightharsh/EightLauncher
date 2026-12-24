@@ -3,7 +3,6 @@ package com.eightharsh.eightharsh.core.theme
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eightharsh.eightharsh.core.domain.repository.settings.AppearanceRepository
-import com.eightharsh.eightharsh.core.domain.system.SetWallpaperUseCase
 import com.eightharsh.eightharsh.core.theme.colours.AppColourScheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,8 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ThemeViewModel @Inject constructor(
-    private val appearanceRepository: AppearanceRepository,
-    private val setWallpaperUseCase: SetWallpaperUseCase
+    private val appearanceRepository: AppearanceRepository
 ): ViewModel() {
     val theme: StateFlow<AppColourScheme> =
         appearanceRepository.theme
@@ -33,8 +31,10 @@ class ThemeViewModel @Inject constructor(
         }
     }
 
-    fun setWallpaper(color: Int) {
-        setWallpaperUseCase(color)
+    val matchWallpaper = appearanceRepository.matchWallpaper
+
+    fun setMatchWallpaper(enabled: Boolean) {
+        viewModelScope.launch { appearanceRepository.setMatchWallpaper(enabled) }
     }
 
     val showWallpaper = appearanceRepository.showWallpaper

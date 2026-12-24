@@ -38,6 +38,9 @@ object PreferencesKeys {
     val THEME = intPreferencesKey(name = "theme")
     val SHOW_WALLPAPER = booleanPreferencesKey(name = "show_wallpaper")
     val BLACK_BACKGROUND = booleanPreferencesKey(name = "black_background")
+    val MATCH_WALLPAPER = booleanPreferencesKey(name = "match_wallpaper")
+    /** The colour last painted as the wallpaper, so it is only set again when the theme really changes */
+    val MATCHED_WALLPAPER_COLOR = intPreferencesKey(name = "matched_wallpaper_color")
     val FONT = stringPreferencesKey(name = "font")
     val NIGHT_MODE = intPreferencesKey(name = "night_mode")
 
