@@ -60,7 +60,7 @@ fun SettingsSingleChoiceSegmentedButtons(
         label = {
             if (label.isNotEmpty()) Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = com.eightharsh.eightharsh.core.ui.composables.SettingsType.label,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
@@ -87,7 +87,7 @@ fun SettingsSingleChoiceSegmentedButtons(
                 ) {
                     Text(
                         text = option,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = com.eightharsh.eightharsh.core.ui.composables.SettingsType.label,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,

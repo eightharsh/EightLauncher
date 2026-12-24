@@ -68,7 +68,7 @@ fun ThemeCard(
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = com.eightharsh.eightharsh.core.ui.composables.SettingsType.label,
             fontWeight = if (isSelected) FontWeight.SemiBold else null,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier

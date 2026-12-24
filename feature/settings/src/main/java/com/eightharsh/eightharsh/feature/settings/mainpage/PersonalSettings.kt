@@ -101,13 +101,13 @@ fun HomeExtrasSetting(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
     val notes by viewModel.showNotes.collectAsState()
     val calendar by viewModel.showCalendar.collectAsState()
     SettingsSwitch(
-        label = "Calendar on Home",
+        label = "Calendar",
         checked = calendar,
         isTopOfGroup = true,
         onCheckedChange = viewModel::calendar
     )
     SettingsSwitch(
-        label = "Notes & tasks on Home",
+        label = "Notes & tasks",
         checked = notes,
         isBottomOfGroup = true,
         onCheckedChange = viewModel::notes
@@ -368,7 +368,7 @@ fun BackupSettings(viewModel: PersonalSettingsViewModel = hiltViewModel()) {
             lastAuto != null -> "Last backup ${java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm").format(java.time.Instant.ofEpochMilli(lastAuto!!).atZone(java.time.ZoneId.systemDefault()))}. Keeps the newest four in ${folderName(autoFolder!!)}."
             else -> "Backing up to ${folderName(autoFolder!!)}…"
         },
-        style = MaterialTheme.typography.bodySmall,
+        style = com.eightharsh.eightharsh.core.ui.composables.SettingsType.summary,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
     )

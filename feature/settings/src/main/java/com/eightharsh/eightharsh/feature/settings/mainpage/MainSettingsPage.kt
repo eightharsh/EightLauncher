@@ -4,10 +4,20 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.eightharsh.eightharsh.core.theme.EightMotion
+import com.eightharsh.eightharsh.core.ui.composables.SettingsCategoryItem
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -89,12 +99,28 @@ fun MainSettingsPage(
 
     val isDefaultLauncher by mainSettingsPageViewModel.isDefaultLauncher.collectAsState()
 
-    Box(
-        Modifier
+    var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
+    BackHandler(enabled = section != null) { section = null }
+    val mainListState = rememberLazyListState()
+
+    AnimatedContent(
+        targetState = section,
+        transitionSpec = {
+            // Into a category slides left, back out slides right; short and settled, like the system
+            val forward = targetState != null
+            val enter = slideInHorizontally(tween(EightMotion.PAGE, easing = EightMotion.Emphasized)) { if (forward) it / 5 else -it / 5 } +
+                fadeIn(tween(EightMotion.STANDARD))
+            val exit = slideOutHorizontally(tween(EightMotion.PAGE, easing = EightMotion.Emphasized)) { if (forward) -it / 5 else it / 5 } +
+                fadeOut(tween(EightMotion.QUICK))
+            enter togetherWith exit
+        },
+        modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+            .background(MaterialTheme.colorScheme.background),
+        label = "settings"
+    ) { current ->
         LazyColumn(
+            state = if (current == null) mainListState else rememberLazyListState(),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
             modifier = Modifier
@@ -103,389 +129,395 @@ fun MainSettingsPage(
         ) {
             item(key = "header") {
                 EscapeHeader(
-                    goBack, stringResource(R.string.settings)
+                    goBack = { if (current == null) goBack() else section = null },
+                    title = current?.title ?: stringResource(R.string.settings)
                 )
             }
 
-            item(key = "not_default_launcher") {
-                AnimatedVisibility(!isDefaultLauncher, enter = fadeIn(), exit = fadeOut()) {
-                    NotDefaultLauncher {
-                        val intent = mainSettingsPageViewModel.getPromptDefaultLauncherIntent()
-                        roleLauncher.launch(intent)
+            when (current) {
+                null -> {
+                    item(key = "not_default_launcher") {
+                                    AnimatedVisibility(!isDefaultLauncher, enter = fadeIn(), exit = fadeOut()) {
+                                        NotDefaultLauncher {
+                                            val intent = mainSettingsPageViewModel.getPromptDefaultLauncherIntent()
+                                            roleLauncher.launch(intent)
+                                        }
+                                    }
+                                }
+
+                    item(key = "categories_top") { SettingsSmallSpacer() }
+                    SettingsSection.entries.forEach { category ->
+                        item(key = category.name) {
+                            SettingsCategoryItem(
+                                title = category.title,
+                                summary = category.summary,
+                                onClick = { section = category }
+                            )
+                        }
+                    }
+
+                    item(key = "spacer1") { SettingsSpacer() }
+
+                    item(key = "footer") {
+                                    FooterBox(
+                                        text = "eightharsh",
+                                        secondText = "eightharsh.com",
+                                        onBackgroundClick = {
+                                            onNavigate(AppNavKey.Settings.DevOptions)
+                                        })
+                                }
+                }
+
+                SettingsSection.LOOK -> {
+                    item(key = "theme") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.theme),
+                                        false,
+                                        isTopOfGroup = true,
+                                        onClick = { onNavigate(AppNavKey.Settings.Theme) })
+                                }
+
+                    item(key = "font") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.choose_font),
+                                        false,
+                                        onClick = { onNavigate(AppNavKey.Settings.ChooseFont) })
+                                }
+
+                    item(key = "show_status_bar") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.show_status_bar),
+                                        checked = uiState.showStatusBar,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowStatusBar(it)
+                                            activity?.window?.configureStatusBar(hide = !it)
+                                        })
+                                }
+
+                    item(key = "haptic") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.haptic_feedback),
+                                        isBottomOfGroup = true,
+                                        checked = uiState.hapticFeedBackEnabled,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setHapticFeedback(it)
+                                            view.isHapticFeedbackEnabled = it
+                                        })
+                                }
+                }
+
+                SettingsSection.HOME -> {
+                    item(key = "clock_subhead") { EscapeSubhead("Clock") }
+                    item(key = "show_clock") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.show_clock),
+                                        checked = uiState.showClock,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowClock(it)
+                                        },
+                                        isTopOfGroup = true
+                                    )
+                                }
+
+                    item(key = "12h_clock") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.twelve_hour_clock_setting),
+                                        checked = uiState.twelveHourClock,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setTwelveHourClock(it)
+                                        })
+                                }
+
+                    item(key = "big_clock") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.big_clock),
+                                        checked = uiState.bigClock,
+                                        isBottomOfGroup = true,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setBigClock(it)
+                                        })
+                                }
+
+                    item(key = "show_date") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.date),
+                                        checked = uiState.showDate,
+                                        isTopOfGroup = true,
+                                        isBottomOfGroup = true,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowDate(it)
+                                        })
+                                }
+
+                    item(key = "on_home_subhead") { EscapeSubhead("On Home") }
+                    item(key = "home_extras") { HomeExtrasSetting() }
+
+                    item(key = "widget") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.widget),
+                                        false,
+                                        isTopOfGroup = true,
+                                        isBottomOfGroup = true,
+                                        onClick = { onNavigate(AppNavKey.Settings.Widget) })
+                                }
+
+                    item(key = "layout_subhead") { EscapeSubhead("Position") }
+                    item(key = "home_alignment") {
+                                    val homeHorizontalOptions = listOf(
+                                        stringResource(R.string.left),
+                                        stringResource(R.string.center),
+                                        stringResource(R.string.right)
+                                    )
+
+                                    SettingsSingleChoiceSegmentedButtons(
+                                        label = "",
+                                        options = homeHorizontalOptions,
+                                        selectedIndex = uiState.homeAlignment,
+                                        onSelectedIndexChange = { newIndex ->
+                                            mainSettingsPageViewModel.setHomeAlignment(newIndex)
+                                        },
+                                        isTopOfGroup = true
+                                    )
+                                }
+
+                    item(key = "home_v_alignment") {
+                                    val homeVerticalOptions = listOf(
+                                        stringResource(R.string.top),
+                                        stringResource(R.string.center),
+                                        stringResource(R.string.bottom)
+                                    )
+
+                                    SettingsSingleChoiceSegmentedButtons(
+                                        label = "",
+                                        options = homeVerticalOptions,
+                                        selectedIndex = uiState.homeVAlignment,
+                                        onSelectedIndexChange = { newIndex ->
+                                            mainSettingsPageViewModel.setHomeVAlignment(newIndex)
+                                        },
+                                        isBottomOfGroup = true
+                                    )
+                                }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        item(key = "gestures_subhead") { EscapeSubhead("Gestures") }
+                        item(key = "double_tap_to_lock") {
+                                            SettingsSwitch(
+                                                label = stringResource(id = R.string.double_tap_to_lock),
+                                                checked = uiState.doubleTapToLock,
+                                                onCheckedChange = {
+                                                    mainSettingsPageViewModel.setDoubleTapToLock(it)
+                                                },
+                                                isTopOfGroup = true,
+                                                isBottomOfGroup = uiState.isAccessibilityServiceEnabled
+                                            )
+                                        }
+
+                        if (!uiState.isAccessibilityServiceEnabled) {
+                            item(key = "enable_accessibility") {
+                                                    SettingsNavigationItem(
+                                                        label = stringResource(R.string.enable_accessibility),
+                                                        isBottomOfGroup = true,
+                                                        diagonalArrow = true,
+                                                        onClick = {
+                                                            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                                            intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
+                                                            context.startActivity(intent)
+                                                        })
+                                                }
+                        }
                     }
                 }
-            }
 
-            //General
-            item(key = "general_subhead") { EscapeSubhead(stringResource(id = R.string.general)) }
+                SettingsSection.APPS -> {
+                    item(key = "manage_fav_apps") {
+                                    SettingsNavigationItem(
+                                        stringResource(R.string.manage_favourite_apps),
+                                        diagonalArrow = false,
+                                        isTopOfGroup = true,
+                                        onClick = {
+                                            onNavigate(AppNavKey.Settings.BulkFavouriteApps)
+                                        })
+                                }
 
-            item(key = "theme") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.theme),
-                    false,
-                    isTopOfGroup = true,
-                    onClick = { onNavigate(AppNavKey.Settings.Theme) })
-            }
+                    item(key = "manage_hidden_apps") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.manage_hidden_apps),
+                                        false,
+                                        onClick = { onNavigate(AppNavKey.Settings.HiddenApps) })
+                                }
 
-            item(key = "font") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.choose_font),
-                    false,
-                    onClick = { onNavigate(AppNavKey.Settings.ChooseFont) })
-            }
+                    item(key = "app_groups") { AppGroupsSetting(isBottomOfGroup = true) }
 
-            item(key = "show_status_bar") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.show_status_bar),
-                    checked = uiState.showStatusBar,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowStatusBar(it)
-                        activity?.window?.configureStatusBar(hide = !it)
-                    })
-            }
+                    item(key = "apps_layout_subhead") { EscapeSubhead("Position") }
+                    item(key = "apps_alignment") {
+                                    val appsAlignmentOptions = listOf(
+                                        stringResource(R.string.left),
+                                        stringResource(R.string.center),
+                                        stringResource(R.string.right)
+                                    )
 
-            item(key = "haptic") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.haptic_feedback),
-                    isBottomOfGroup = true,
-                    checked = uiState.hapticFeedBackEnabled,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setHapticFeedback(it)
-                        view.isHapticFeedbackEnabled = it
-                    })
-            }
-
-            // Home options
-            item(key = "home_options_subhead") { EscapeSubhead(stringResource(R.string.home)) }
-
-            item(key = "show_clock") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.show_clock),
-                    checked = uiState.showClock,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowClock(it)
-                    },
-                    isTopOfGroup = true
-                )
-            }
-
-            item(key = "12h_clock") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.twelve_hour_clock_setting),
-                    checked = uiState.twelveHourClock,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setTwelveHourClock(it)
-                    })
-            }
-
-            item(key = "big_clock") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.big_clock),
-                    checked = uiState.bigClock,
-                    isBottomOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setBigClock(it)
-                    })
-            }
-
-            item(key = "clock_group_spacer") {
-                SettingsSmallSpacer()
-            }
-
-            item(key = "show_date") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.date),
-                    checked = uiState.showDate,
-                    isTopOfGroup = true,
-                    isBottomOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowDate(it)
-                    })
-            }
-
-            item(key = "date_group_spacer") {
-                SettingsSmallSpacer()
-            }
-
-            item(key = "home_extras") { HomeExtrasSetting() }
-
-            item(key = "notes_group_spacer") {
-                SettingsSmallSpacer()
-            }
-
-            item(key = "widget") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.widget),
-                    false,
-                    isTopOfGroup = true,
-                    isBottomOfGroup = true,
-                    onClick = { onNavigate(AppNavKey.Settings.Widget) })
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                item(key = "double_tap_to_lock_top_spacer") {
-                    SettingsSmallSpacer()
+                                    SettingsSingleChoiceSegmentedButtons(
+                                        label = "",
+                                        options = appsAlignmentOptions,
+                                        selectedIndex = uiState.appsAlignment,
+                                        onSelectedIndexChange = { newIndex ->
+                                            mainSettingsPageViewModel.setAppsAlignment(newIndex)
+                                        },
+                                        isTopOfGroup = true,
+                                        isBottomOfGroup = true
+                                    )
+                                }
                 }
 
-                item(key = "double_tap_to_lock") {
-                    SettingsSwitch(
-                        label = stringResource(id = R.string.double_tap_to_lock),
-                        checked = uiState.doubleTapToLock,
-                        onCheckedChange = {
-                            mainSettingsPageViewModel.setDoubleTapToLock(it)
-                        },
-                        isTopOfGroup = true,
-                        isBottomOfGroup = uiState.isAccessibilityServiceEnabled
-                    )
+                SettingsSection.SEARCH -> {
+                    item(key = "show_search_box") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.search_box),
+                                        checked = uiState.showSearchBox,
+                                        isTopOfGroup = true,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowSearchBox(it)
+                                        })
+                                }
+
+                    item(key = "auto_open_search") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.auto_open),
+                                        checked = uiState.automaticallyOpenAppsInSearch,
+                                        isBottomOfGroup = false,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setAutomaticallyOpenAppsInSearch(it)
+                                        })
+                                }
+
+                    item(key = "search_hidden_items") {
+                                    SettingsSwitch(
+                                        label = stringResource(R.string.show_hidden_apps_in_search),
+                                        checked = uiState.showHiddenAppsInSearch,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowHiddenAppsInSearch(it)
+                                        }
+                                    )
+                                }
+
+                    item(key = "apps_list_auto_search") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.apps_list_auto_search),
+                                        checked = uiState.searchAutoOpen,
+                                        isBottomOfGroup = true,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setSearchAutoOpen(it)
+                                        })
+                                }
                 }
 
-                if (!uiState.isAccessibilityServiceEnabled) {
-                    item(key = "enable_accessibility") {
-                        SettingsNavigationItem(
-                            label = stringResource(R.string.enable_accessibility),
-                            isBottomOfGroup = true,
-                            diagonalArrow = true,
-                            onClick = {
-                                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                                intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(intent)
-                            })
-                    }
+                SettingsSection.GOALS -> {
+                    item(key = "goals") { GoalsSettings() }
+                }
+
+                SettingsSection.FOCUS -> {
+                    item(key = "manage_open_challenges") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.manage_open_challenges),
+                                        false,
+                                        isTopOfGroup = true,
+                                        onClick = { onNavigate(AppNavKey.Settings.OpenChallenges) })
+                                }
+
+                    item(key = "focus_settings") { FocusSettings() }
+                }
+
+                SettingsSection.SCREEN_TIME -> {
+                    item(key = "screen_time_page") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.screen_time_page),
+                                        checked = !uiState.hideScreenTimePage,
+                                        isTopOfGroup = true,
+                                        onCheckedChange = { show ->
+                                            mainSettingsPageViewModel.setHideScreenTimePage(!show)
+                                        })
+                                }
+
+                    item(key = "screen_time_home") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.screen_time_on_home_screen),
+                                        checked = uiState.showScreenTimeHome,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowScreenTimeHome(it)
+                                        })
+                                }
+
+                    item(key = "screen_time_app") {
+                                    SettingsSwitch(
+                                        label = stringResource(id = R.string.screen_time_on_app),
+                                        checked = uiState.showScreenTimeApp,
+                                        isBottomOfGroup = true,
+                                        onCheckedChange = {
+                                            mainSettingsPageViewModel.setShowScreenTimeApp(it)
+                                        })
+                                }
+                }
+
+                SettingsSection.BACKUP -> {
+                    item(key = "backup_settings") { BackupSettings() }
+                }
+
+                SettingsSection.ABOUT -> {
+                    item(key = "make_default_launcher") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.make_default_launcher),
+                                        true,
+                                        isTopOfGroup = true,
+                                        onClick = {
+                                            val intent = mainSettingsPageViewModel.getPromptDefaultLauncherIntent()
+                                            roleLauncher.launch(intent)
+                                        })
+                                }
+
+                    item(key = "font_licences") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(R.string.font_licences),
+                                        diagonalArrow = false,
+                                        isBottomOfGroup = false,
+                                        onClick = { onNavigate(AppNavKey.Settings.FontLicences) })
+                                }
+
+                    item(key = "privacy_policy") {
+                                    SettingsNavigationItem(
+                                        label = stringResource(id = R.string.read_privacy_policy),
+                                        diagonalArrow = false,
+                                        isBottomOfGroup = true,
+                                        onClick = { onNavigate(AppNavKey.Settings.PrivacyPolicy) })
+                                }
+
+                    item(key = "spacer1") { SettingsSpacer() }
+
+                    item(key = "footer") {
+                                    FooterBox(
+                                        text = "eightharsh",
+                                        secondText = "eightharsh.com",
+                                        onBackgroundClick = {
+                                            onNavigate(AppNavKey.Settings.DevOptions)
+                                        })
+                                }
                 }
             }
 
-
-            //Alignment Options
-            // Goals: what Home counts down to
-            item(key = "goals_subhead") { EscapeSubhead("Goals") }
-            item(key = "goals") { GoalsSettings() }
-
-            item(key = "alignment_subhead") { EscapeSubhead(stringResource(R.string.alignments)) }
-
-            item(key = "home_alignment") {
-                val homeHorizontalOptions = listOf(
-                    stringResource(R.string.left),
-                    stringResource(R.string.center),
-                    stringResource(R.string.right)
-                )
-
-                SettingsSingleChoiceSegmentedButtons(
-                    label = stringResource(id = R.string.home),
-                    options = homeHorizontalOptions,
-                    selectedIndex = uiState.homeAlignment,
-                    onSelectedIndexChange = { newIndex ->
-                        mainSettingsPageViewModel.setHomeAlignment(newIndex)
-                    },
-                    isTopOfGroup = true
-                )
-            }
-
-            item(key = "home_v_alignment") {
-                val homeVerticalOptions = listOf(
-                    stringResource(R.string.top),
-                    stringResource(R.string.center),
-                    stringResource(R.string.bottom)
-                )
-
-                SettingsSingleChoiceSegmentedButtons(
-                    label = " ",
-                    options = homeVerticalOptions,
-                    selectedIndex = uiState.homeVAlignment,
-                    onSelectedIndexChange = { newIndex ->
-                        mainSettingsPageViewModel.setHomeVAlignment(newIndex)
-                    },
-                    isBottomOfGroup = true
-                )
-            }
-
-            item(key = "alignments_spacer") {
-                SettingsSmallSpacer()
-            }
-
-            item(key = "apps_alignment") {
-                val appsAlignmentOptions = listOf(
-                    stringResource(R.string.left),
-                    stringResource(R.string.center),
-                    stringResource(R.string.right)
-                )
-
-                SettingsSingleChoiceSegmentedButtons(
-                    label = stringResource(id = R.string.apps),
-                    options = appsAlignmentOptions,
-                    selectedIndex = uiState.appsAlignment,
-                    onSelectedIndexChange = { newIndex ->
-                        mainSettingsPageViewModel.setAppsAlignment(newIndex)
-                    },
-                    isTopOfGroup = true,
-                    isBottomOfGroup = true
-                )
-            }
-
-
-            // Search settings
-            item(key = "search_subhead") { EscapeSubhead(stringResource(R.string.search)) }
-
-            item(key = "show_search_box") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.search_box),
-                    checked = uiState.showSearchBox,
-                    isTopOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowSearchBox(it)
-                    })
-            }
-
-            item(key = "auto_open_search") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.auto_open),
-                    checked = uiState.automaticallyOpenAppsInSearch,
-                    isBottomOfGroup = false,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setAutomaticallyOpenAppsInSearch(it)
-                    })
-            }
-
-            item(key = "search_hidden_items") {
-                SettingsSwitch(
-                    label = stringResource(R.string.show_hidden_apps_in_search),
-                    checked = uiState.showHiddenAppsInSearch,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowHiddenAppsInSearch(it)
-                    }
-                )
-            }
-
-            item(key = "apps_list_auto_search") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.apps_list_auto_search),
-                    checked = uiState.searchAutoOpen,
-                    isBottomOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setSearchAutoOpen(it)
-                    })
-            }
-
-            //Screen time
-            item(key = "screen_time_subhead") { EscapeSubhead(stringResource(R.string.screen_time)) }
-
-            // Every screen-time display in one place, each switch on = shown
-            item(key = "screen_time_page") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.screen_time_page),
-                    checked = !uiState.hideScreenTimePage,
-                    isTopOfGroup = true,
-                    onCheckedChange = { show ->
-                        mainSettingsPageViewModel.setHideScreenTimePage(!show)
-                    })
-            }
-
-            item(key = "screen_time_home") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.screen_time_on_home_screen),
-                    checked = uiState.showScreenTimeHome,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowScreenTimeHome(it)
-                    })
-            }
-
-            item(key = "screen_time_app") {
-                SettingsSwitch(
-                    label = stringResource(id = R.string.screen_time_on_app),
-                    checked = uiState.showScreenTimeApp,
-                    isBottomOfGroup = true,
-                    onCheckedChange = {
-                        mainSettingsPageViewModel.setShowScreenTimeApp(it)
-                    })
-            }
-
-            //Apps
-            item(key = "apps_subhead") {
-                EscapeSubhead(
-                    stringResource(R.string.apps)
-                )
-            }
-
-            item(key = "manage_fav_apps") {
-                SettingsNavigationItem(
-                    stringResource(R.string.manage_favourite_apps),
-                    diagonalArrow = false,
-                    isTopOfGroup = true,
-                    onClick = {
-                        onNavigate(AppNavKey.Settings.BulkFavouriteApps)
-                    })
-            }
-
-            item(key = "manage_hidden_apps") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.manage_hidden_apps),
-                    false,
-                    onClick = { onNavigate(AppNavKey.Settings.HiddenApps) })
-            }
-
-            item(key = "app_groups") { AppGroupsSetting(isBottomOfGroup = true) }
-
-            // Focus: friction before distracting apps
-            item(key = "focus_subhead") { EscapeSubhead("Focus") }
-
-            item(key = "manage_open_challenges") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.manage_open_challenges),
-                    false,
-                    isTopOfGroup = true,
-                    onClick = { onNavigate(AppNavKey.Settings.OpenChallenges) })
-            }
-
-            item(key = "focus_settings") { FocusSettings() }
-
-            // Backup
-            item(key = "backup_subhead") { EscapeSubhead("Backup") }
-            item(key = "backup_settings") { BackupSettings() }
-
-            //Other
-            item(key = "other_subhead") { EscapeSubhead(stringResource(id = R.string.other)) }
-
-            item(key = "make_default_launcher") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.make_default_launcher),
-                    true,
-                    isTopOfGroup = true,
-                    onClick = {
-                        val intent = mainSettingsPageViewModel.getPromptDefaultLauncherIntent()
-                        roleLauncher.launch(intent)
-                    })
-            }
-
-
-            item(key = "font_licences") {
-                SettingsNavigationItem(
-                    label = stringResource(R.string.font_licences),
-                    diagonalArrow = false,
-                    isBottomOfGroup = false,
-                    onClick = { onNavigate(AppNavKey.Settings.FontLicences) })
-            }
-
-            item(key = "privacy_policy") {
-                SettingsNavigationItem(
-                    label = stringResource(id = R.string.read_privacy_policy),
-                    diagonalArrow = false,
-                    isBottomOfGroup = true,
-                    onClick = { onNavigate(AppNavKey.Settings.PrivacyPolicy) })
-            }
-
-            item(key = "spacer1") { SettingsSpacer() }
-
-            item(key = "footer") {
-                FooterBox(
-                    text = "eightharsh",
-                    secondText = "eightharsh.com",
-                    onBackgroundClick = {
-                        onNavigate(AppNavKey.Settings.DevOptions)
-                    })
-            }
-
-            item(key = "spacer2") { SettingsSpacer() }
-            item(key = "spacer3") { SettingsSpacer() }
+            item(key = "spacer_bottom") { SettingsSpacer() }
+            item(key = "spacer_bottom2") { SettingsSpacer() }
         }
-
     }
+}
+
+/** The main Settings page lists these; each opens its own short page. */
+enum class SettingsSection(val title: String, val summary: String) {
+    LOOK("Look", "Theme, font, status bar, vibration"),
+    HOME("Home", "Clock, date, calendar, widget, position"),
+    APPS("Apps", "Favourites, hidden apps, groups"),
+    SEARCH("Search", "Search box and how it opens"),
+    GOALS("Goals", "Exam countdown, life clock"),
+    FOCUS("Focus", "Pause before apps, focus mode"),
+    SCREEN_TIME("Screen time", "Screen time page and totals"),
+    BACKUP("Backup", "Weekly backup, export, restore"),
+    ABOUT("About", "Default home app, licences, privacy")
 }

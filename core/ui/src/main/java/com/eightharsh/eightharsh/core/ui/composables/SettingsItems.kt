@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eightharsh.eightharsh.core.theme.EightAlpha
 import com.eightharsh.eightharsh.core.ui.R
 import com.eightharsh.eightharsh.core.theme.EscapeThemePreview
@@ -50,6 +51,16 @@ import com.eightharsh.eightharsh.core.theme.EscapeThemePreview
 
 /** Horizontal inset shared by every row, so labels line up with the section labels above them. */
 internal val SettingsRowInset = 20.dp
+
+/**
+ * Settings type: smaller and calmer than Home's large type, close to the phone's own Settings, so a page
+ * of options reads as a list rather than a wall of big words.
+ */
+object SettingsType {
+    val title @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 20.sp, lineHeight = 26.sp)
+    val label @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontSize = 18.sp, lineHeight = 24.sp)
+    val summary @Composable get() = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp)
+}
 
 @Composable
 internal fun SettingsRow(
@@ -78,7 +89,7 @@ internal fun RowScope.SettingsLabel(
         modifier = Modifier
             .weight(1f)
             .padding(end = 16.dp),
-        style = MaterialTheme.typography.bodyMedium,
+        style = SettingsType.label,
         color = MaterialTheme.colorScheme.onSurface,
         fontFamily = fontFamily,
         fontWeight = if (bold) FontWeight.SemiBold else null,
@@ -199,6 +210,54 @@ fun SettingsSwipeableButton(
     }
 }
 
+/**
+ * A category on the main Settings page: its name, and a short line saying what's inside, so you can find
+ * a setting without opening every page.
+ */
+@Composable
+fun SettingsCategoryItem(
+    title: String,
+    summary: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = SettingsRowInset, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(end = 16.dp)
+        ) {
+            Text(
+                text = title,
+                style = SettingsType.title,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = summary,
+                style = SettingsType.summary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier
+                .size(20.dp)
+                .alpha(EightAlpha.MUTED),
+            tint = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
 /** Spacer 30.dp height */
 @Composable
 fun SettingsSpacer() {
@@ -227,13 +286,13 @@ fun NotDefaultLauncher(
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(
                 text = stringResource(R.string.escape_not_default),
-                style = MaterialTheme.typography.bodyMedium,
+                style = SettingsType.label,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(R.string.exiting_apps_will_take_you_home),
-                style = MaterialTheme.typography.bodySmall,
+                style = SettingsType.summary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp)
             )
