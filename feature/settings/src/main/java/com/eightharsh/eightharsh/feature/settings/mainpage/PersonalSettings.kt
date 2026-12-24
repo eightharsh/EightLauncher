@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -273,7 +275,7 @@ private fun FocusSheet(viewModel: PersonalSettingsViewModel, onDismiss: () -> Un
                     items(apps.distinctBy { it.packageName }, key = { it.packageName }) { app ->
                         val checked = app.packageName in selected
                         Row(
-                            Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox, onValueChange = {
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = {
                                 selected = if (it) selected + app.packageName else selected - app.packageName
                             }).padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically

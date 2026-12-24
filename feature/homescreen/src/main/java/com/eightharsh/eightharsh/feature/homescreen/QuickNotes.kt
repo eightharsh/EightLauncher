@@ -1,5 +1,8 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -252,9 +255,7 @@ private fun NoteRow(
         else -> TextAlign.Start
     }
     Row(
-        Modifier.fillMaxWidth().combinedClickable(
-            onClick = edit, onLongClickLabel = "Note options", onLongClick = options
-        ).padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().pressDim(onLongClick = options, onClick = edit).padding(vertical = 4.dp),
         horizontalArrangement = when (alignment) {
             Alignment.End -> Arrangement.End
             Alignment.CenterHorizontally -> Arrangement.Center
@@ -262,7 +263,7 @@ private fun NoteRow(
         }
     ) {
         Box(
-            Modifier.size(48.dp).toggleable(
+            Modifier.size(48.dp).clip(CircleShape).toggleable(
                 value = note.done, role = Role.Checkbox, onValueChange = { toggleDone() }
             ).semantics {
                 contentDescription = if (note.done) "Mark unfinished" else "Mark done"

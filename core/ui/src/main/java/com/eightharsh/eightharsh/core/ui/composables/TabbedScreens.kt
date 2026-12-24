@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -114,12 +115,13 @@ fun Tab(
     var isMorphed by remember { mutableStateOf(false) }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val radius = if (isMorphed || isPressed || selected) selectedRadius else unselectedRadius
+    // Corners change only with selection, smoothly; no squash on press and no bounce
+    val radius = if (selected) selectedRadius else unselectedRadius
 
     val animatedRadius by animateDpAsState(
-        targetValue = radius, animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow
-        ), label = "FabCornerAnimation"
+        targetValue = radius,
+        animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.STANDARD, easing = com.eightharsh.eightharsh.core.theme.EightMotion.Emphasized),
+        label = "TabCornerAnimation"
     )
 
     val targetContainerColor = when {
@@ -163,19 +165,7 @@ fun Tab(
     )
 
     Card(
-        modifier = modifier.height(56.dp), interactionSource = interactionSource, onClick = {
-            if (!isMorphed) {
-                isMorphed = true
-                scope.launch {
-                    delay(200.milliseconds)
-                    isMorphed = false
-                }
-            } else {
-                isMorphed = false
-            }
-
-            onClick()
-        }, shape = RoundedCornerShape(animatedRadius), colors = CardColors(
+        modifier = modifier.height(56.dp), interactionSource = interactionSource, onClick = onClick, shape = RoundedCornerShape(animatedRadius), colors = CardColors(
             containerColor = containerColor,
             disabledContainerColor = disabledContainerColor,
             contentColor = contentColor,

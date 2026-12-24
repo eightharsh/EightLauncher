@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,7 +90,7 @@ fun HomeCalendar(
     Column(
         horizontalAlignment = alignment,
         modifier = modifier
-            .combinedClickable(onClickLabel = "Open calendar", onClick = onClick, onLongClick = onLongClick)
+            .pressDim(onClickLabel = "Open calendar", onLongClick = onLongClick, onClick = onClick)
             .clearAndSetSemantics { contentDescription = spoken }
             .padding(vertical = 8.dp)
             .offset(x = nudge)

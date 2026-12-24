@@ -52,6 +52,7 @@ fun ThemeCard(
     Row(
         modifier = modifier
             .heightIn(min = 60.dp)
+            .clip(com.eightharsh.eightharsh.core.ui.composables.SettingsRowShape)
             .selectable(selected = isSelected, role = Role.RadioButton) { onClick(scheme) }
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically

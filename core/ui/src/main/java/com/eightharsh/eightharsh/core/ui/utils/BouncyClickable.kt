@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.utils
 
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -20,7 +21,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 fun Modifier.bouncyClickable(
     enabled: Boolean = true,
-    scaleDown: Float = 0.9f,
+    scaleDown: Float = 0.96f,
     interactionSource: MutableInteractionSource? = null,
     onLongClick: (() -> Unit)? = null,
     onDoubleClick: (() -> Unit)? = null,
@@ -33,10 +34,8 @@ fun Modifier.bouncyClickable(
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed || isAnimatingClick) scaleDown else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
+        // A short, settled press instead of a wobbly bounce
+        animationSpec = tween(com.eightharsh.eightharsh.core.theme.EightMotion.QUICK),
         label = "bouncy_scale"
     )
 

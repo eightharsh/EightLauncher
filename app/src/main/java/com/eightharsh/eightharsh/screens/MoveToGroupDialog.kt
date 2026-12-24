@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.screens
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +53,7 @@ fun MoveToGroupDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(role = Role.RadioButton) { onMove(id.takeUnless { it == OTHER_GROUP_ID }) }
+                            .clip(RoundedCornerShape(12.dp)).clickable(role = Role.RadioButton) { onMove(id.takeUnless { it == OTHER_GROUP_ID }) }
                             .padding(vertical = 4.dp)
                     ) {
                         RadioButton(selected = selected, onClick = null)

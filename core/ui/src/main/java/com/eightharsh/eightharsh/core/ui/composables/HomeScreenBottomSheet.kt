@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -121,7 +122,7 @@ fun BottomSheetAction(label: String, onClick: () -> Unit) {
         text = label,
         modifier = Modifier
             .padding(vertical = 10.dp)
-            .clickable(onClick = onClick),
+            .pressDim(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.bodyMedium
     )

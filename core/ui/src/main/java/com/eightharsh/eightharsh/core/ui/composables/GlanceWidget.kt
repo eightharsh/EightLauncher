@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -48,9 +49,7 @@ fun GlanceWidget(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.clickable {
-            onClick()
-        },
+        modifier = Modifier.pressDim { onClick() },
     ) {
         if (icon != null) {
             Box (

@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,7 @@ fun FooterBox(text: String, secondText: String, onBackgroundClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onBackgroundClick)
+            .pressDim(onClick = onBackgroundClick)
             .padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)

@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,7 +217,7 @@ private fun CountryPicker(names: Map<String, String>, onPicked: (String) -> Unit
                         Text(
                             name,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.fillMaxWidth().clickable { onPicked(code) }.padding(vertical = 12.dp)
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPicked(code) }.padding(vertical = 12.dp)
                         )
                     }
                 }

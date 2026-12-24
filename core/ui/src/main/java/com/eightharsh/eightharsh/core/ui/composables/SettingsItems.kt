@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -55,6 +57,9 @@ import com.eightharsh.eightharsh.core.theme.EscapeThemePreview
  * don't change, but no longer affect the look.
  */
 
+/** The pressed highlight of a row has rounded corners, never a sharp rectangle. */
+val SettingsRowShape = RoundedCornerShape(16.dp)
+
 /** Horizontal inset shared by every row, so labels line up with the section labels above them. */
 internal val SettingsRowInset = 20.dp
 
@@ -84,7 +89,9 @@ internal fun SettingsRow(
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
+            .clip(SettingsRowShape)
+            .then(modifier)
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .padding(horizontal = SettingsRowInset, vertical = 12.dp),
@@ -249,6 +256,7 @@ fun SettingsCategoryItem(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
+            .clip(SettingsRowShape)
             .clickable(onClick = onClick)
             .padding(horizontal = SettingsRowInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -312,6 +320,7 @@ fun NotDefaultLauncher(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .clip(SettingsRowShape)
             .clickable(onClick = onClick)
             .padding(horizontal = SettingsRowInset, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically

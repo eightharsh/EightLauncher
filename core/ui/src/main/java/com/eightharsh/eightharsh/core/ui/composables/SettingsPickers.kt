@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -83,6 +85,7 @@ fun SettingsSingleChoiceSegmentedButtons(
                 Column(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
                             if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                             onSelectedIndexChange(index)

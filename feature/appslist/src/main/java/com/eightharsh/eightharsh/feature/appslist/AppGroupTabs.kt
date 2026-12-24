@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.feature.appslist
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.animation.core.tween
 import com.eightharsh.eightharsh.core.theme.EightMotion
 import com.eightharsh.eightharsh.core.theme.EightAlpha
@@ -62,7 +63,7 @@ fun AppGroupTabs(
                 horizontalAlignment = Alignment.Start,
                 modifier = Modifier
                     .semantics { this.selected = selected }
-                    .clickable(role = Role.Tab, onClick = { onSelect(id) })
+                    .pressDim(role = Role.Tab) { onSelect(id) }
                     .padding(vertical = 8.dp)
             ) {
                 Text(

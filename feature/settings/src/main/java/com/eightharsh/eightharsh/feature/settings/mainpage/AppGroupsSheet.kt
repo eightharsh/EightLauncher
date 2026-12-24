@@ -1,5 +1,7 @@
 package com.eightharsh.eightharsh.feature.settings.mainpage
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material3.Switch
 import com.eightharsh.eightharsh.core.ui.composables.SheetHeader
@@ -81,7 +83,7 @@ fun AppGroupsSheet(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(role = Role.Button) { adding = true }
+                        .clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { adding = true }
                         .padding(vertical = 12.dp)
                 )
             }
@@ -149,7 +151,7 @@ private fun GroupRow(group: AppGroup, count: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Edit ${group.name}", onClick = onClick)
+            .clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Edit ${group.name}", onClick = onClick)
             .padding(vertical = 12.dp)
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -174,6 +176,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
             .toggleable(value = checked, role = Role.Switch, onValueChange = { on ->
                 haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onChange(on)
@@ -221,7 +224,7 @@ private fun GroupDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
-                        .clickable(role = Role.Button, onClick = onChooseApps)
+                        .clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onChooseApps)
                         .padding(vertical = 12.dp)
                 ) {
                     Text("Apps", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -295,6 +298,7 @@ private fun ChooseAppsDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
                                 .toggleable(checked, role = Role.Checkbox) {
                                     selected = if (it) selected + app.packageName else selected - app.packageName
                                 }

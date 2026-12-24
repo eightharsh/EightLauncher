@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
@@ -47,7 +48,7 @@ fun EscapeHeader(
 ) {
     Row(
         modifier = Modifier
-            .clickable(onClickLabel = "Go back", onClick = { goBack() })
+            .pressDim(onClickLabel = "Go back") { goBack() }
             .padding(
                 20.dp, if (padding) {
                     120.dp

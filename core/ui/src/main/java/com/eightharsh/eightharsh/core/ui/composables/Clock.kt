@@ -1,5 +1,6 @@
 package com.eightharsh.eightharsh.core.ui.composables
 
+import com.eightharsh.eightharsh.core.ui.utils.pressDim
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
@@ -68,7 +69,7 @@ fun Clock(
         Text(
             text = SMALL_TIME_FORMAT.format(hour, minute),
             modifier = Modifier
-                .clickable { onClockClick() }
+                .pressDim(onClickLabel = "Open clock") { onClockClick() }
                 .offset(
                     x = ClockDefaults.SmallClockOffsetX,
                     y = ClockDefaults.SmallClockOffsetY
@@ -170,7 +171,7 @@ private fun BigClock(
 
     Column(
         horizontalAlignment = homeAlignment,
-        modifier = Modifier.clickable { onClockClick() }
+        modifier = Modifier.pressDim(onClickLabel = "Open clock") { onClockClick() }
     ) {
         TightDigitRow(hourDigits, typeface, fontSizePx, metrics, leadTrim, color, shadow)
         Spacer(Modifier.height(7.dp))
