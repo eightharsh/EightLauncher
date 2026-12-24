@@ -57,7 +57,8 @@ private fun WordButton(text: String, onClick: () -> Unit, modifier: Modifier = M
     ) {
         Text(
             text = text,
-            color = MaterialTheme.colorScheme.primary,
+            // Plain text colour, not the theme accent: the words carry the meaning, weight shows the main one
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal
         )

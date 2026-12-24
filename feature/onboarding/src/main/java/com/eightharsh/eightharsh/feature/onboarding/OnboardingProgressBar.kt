@@ -34,7 +34,8 @@ fun OnboardingProgressBar(
         animationSpec = tween(EightMotion.STANDARD, easing = EightMotion.Emphasized),
         label = "SetupProgress"
     )
-    val color = MaterialTheme.colorScheme.primary
+    // Neutral like the text around it, so the only colour on screen is what you read
+    val color = MaterialTheme.colorScheme.onSurface
     Box(
         modifier
             .padding(horizontal = 30.dp)
