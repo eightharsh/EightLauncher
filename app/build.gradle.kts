@@ -16,7 +16,7 @@ val personalSigning = Properties().apply {
     if (propertiesFile.exists()) propertiesFile.inputStream().use { load(it) }
 }
 
-val appVersion = "1.0"
+val appVersion = "1.1"
 
 android {
     namespace = "com.eightharsh.eightharsh"
@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.eightharsh.eightharsh"
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 4
+        versionCode = 5
         versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

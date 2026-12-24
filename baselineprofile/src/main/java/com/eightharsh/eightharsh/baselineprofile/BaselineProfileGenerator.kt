@@ -13,8 +13,7 @@ import org.junit.runner.RunWith
  * The everyday path through eight: open it, go to the app list, scroll, switch a tab, type a search,
  * and come back. Code used along this path is what the profile tells Android to compile ahead of time.
  */
-// Before the next recording: this fresh app opens on first-time setup, so the journey must step through
-// onboarding before it reaches Home, or the profile will cover the setup screens instead.
+// A fresh app opens on first-time setup, so the first run taps through it before reaching Home.
 // A throwaway app of its own: Gradle uninstalls it after recording, so it must never be .dev or the real launcher
 private const val TEST_APP_ID = "com.eightharsh.eightharsh.profile"
 
@@ -34,6 +33,16 @@ class BaselineProfileGenerator {
         startActivityAndWait()
         val width = device.displayWidth
         val height = device.displayHeight
+
+        // First run only: step through setup (Get started -> Continue ... -> Done)
+        val setupButton = By.text(java.util.regex.Pattern.compile("Get started|Continue|Done"))
+        repeat(10) {
+            val button = device.findObject(setupButton) ?: return@repeat
+            button.click()
+            device.waitForIdle()
+            Thread.sleep(400)
+        }
+        device.wait(Until.gone(setupButton), 3_000)
 
         // Home -> app list
         device.swipe((width * 0.85).toInt(), height / 2, (width * 0.15).toInt(), height / 2, 20)
@@ -67,6 +76,12 @@ class BaselineProfileGenerator {
 
         // App list -> Home
         device.swipe((width * 0.15).toInt(), height / 2, (width * 0.85).toInt(), height / 2, 20)
+        device.waitForIdle()
+
+        // Home -> screen time page and back
+        device.swipe((width * 0.15).toInt(), height / 2, (width * 0.85).toInt(), height / 2, 20)
+        device.waitForIdle()
+        device.swipe((width * 0.85).toInt(), height / 2, (width * 0.15).toInt(), height / 2, 20)
         device.waitForIdle()
     }
 }
