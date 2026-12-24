@@ -176,7 +176,12 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
             .padding(vertical = 8.dp)
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
+        // Text, like the rest of eight's settings
+        Text(
+            if (checked) "On" else "Off",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (checked) 1f else com.eightharsh.eightharsh.core.theme.EightAlpha.MUTED)
+        )
     }
 }
 

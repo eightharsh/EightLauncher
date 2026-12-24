@@ -22,17 +22,6 @@ import com.eightharsh.eightharsh.core.ui.composables.SettingsGroupDivider
 import com.eightharsh.eightharsh.core.ui.utils.nameRes
 import com.eightharsh.eightharsh.core.theme.ThemeViewModel
 import com.eightharsh.eightharsh.core.common.DefaultSettings
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -173,7 +162,6 @@ fun MainSettingsPage(
                             SettingsCategoryItem(
                                 title = category.title,
                                 summary = category.summary,
-                                icon = category.icon,
                                 onClick = { section = category }
                             )
                         }
@@ -535,14 +523,14 @@ fun MainSettingsPage(
 }
 
 /** The main Settings page lists these; each opens its own short page. */
-enum class SettingsSection(val title: String, val summary: String, val icon: ImageVector, val group: Int) {
-    LOOK("Look", "Theme, font, status bar, vibration", Icons.Outlined.Palette, 0),
-    HOME("Home", "Clock, date, calendar, widget, position", Icons.Outlined.Home, 0),
-    APPS("Apps", "Favourites, hidden apps, groups", Icons.Outlined.Apps, 0),
-    SEARCH("Search", "Search box and how it opens", Icons.Outlined.Search, 0),
-    GOALS("Goals", "Exam countdown, life clock", Icons.Outlined.Flag, 1),
-    FOCUS("Focus", "Pause before apps, focus mode", Icons.Outlined.HourglassEmpty, 1),
-    SCREEN_TIME("Screen time", "Screen time page and totals", Icons.Outlined.BarChart, 1),
-    BACKUP("Backup", "Weekly backup, export, restore", Icons.Outlined.Backup, 2),
-    ABOUT("About", "Default home app, licences, privacy", Icons.Outlined.Info, 2)
+enum class SettingsSection(val title: String, val summary: String, val group: Int) {
+    LOOK("Look", "Theme, font, status bar, vibration", 0),
+    HOME("Home", "Clock, date, calendar, widget, position", 0),
+    APPS("Apps", "Favourites, hidden apps, groups", 0),
+    SEARCH("Search", "Search box and how it opens", 0),
+    GOALS("Goals", "Exam countdown, life clock", 1),
+    FOCUS("Focus", "Pause before apps, focus mode", 1),
+    SCREEN_TIME("Screen time", "Screen time page and totals", 1),
+    BACKUP("Backup", "Weekly backup, export, restore", 2),
+    ABOUT("About", "Default home app, licences, privacy", 2)
 }

@@ -20,13 +20,16 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import com.eightharsh.eightharsh.core.theme.EightMotion
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -109,7 +112,7 @@ internal fun RowScope.SettingsLabel(
     )
 }
 
-/** A label with a switch; the whole row toggles. */
+/** A setting that is on or off; tap the row to change it. */
 @Composable
 fun SettingsSwitch(
     label: String,
@@ -118,9 +121,16 @@ fun SettingsSwitch(
     isTopOfGroup: Boolean = false,
     isBottomOfGroup: Boolean = false
 ) {
+    // Text only, like Home: the state is a word ("On" / "Off") rather than a switch graphic; the whole row toggles
+    val emphasis by animateFloatAsState(if (checked) 1f else 0f, tween(EightMotion.QUICK), label = "switch")
     SettingsRow(Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)) {
         SettingsLabel(label)
-        Switch(checked = checked, onCheckedChange = null)
+        Text(
+            text = if (checked) "On" else "Off",
+            style = SettingsType.label,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.alpha(EightAlpha.MUTED + (1f - EightAlpha.MUTED) * emphasis)
+        )
     }
 }
 
