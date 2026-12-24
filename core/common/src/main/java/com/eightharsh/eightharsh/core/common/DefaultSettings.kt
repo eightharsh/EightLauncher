@@ -10,12 +10,12 @@ object DefaultSettings {
     const val TWELVE_HOUR_CLOCK = false
     const val SHOW_CLOCK = true
     const val BIG_CLOCK = false
-    const val DAY_CLOCK = true
+    const val DAY_CLOCK = false
     const val SHOW_DATE = true
     const val SHOW_STATUS_BAR = true
     const val SHOW_SCREEN_TIME_HOME = true
     const val SHOW_SCREEN_TIME_APP = true
-    const val HOME_V_ALIGNMENT = "Bottom"
+    const val HOME_V_ALIGNMENT = "Center"
     const val HOME_ALIGNMENT = "Left"
 
     // Alignment Indices
