@@ -1,5 +1,9 @@
 package com.eightharsh.eightharsh.feature.homescreen
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -59,17 +63,24 @@ fun HomeDay(
     val battery = rememberBatteryPercent()
     val time = "%d:%02d".format(hour, minute) + if (twelveHour) (if (isPm) " pm" else " am") else ""
     val date = "${today.dayOfMonth} ${today.month.getDisplayName(TextStyle.SHORT, locale)}"
-    val info = listOfNotNull(time, date.takeIf { showDate }, battery?.let { "$it%" }, screenTime).joinToString("  •  ")
+    val parts = listOfNotNull(time, date.takeIf { showDate }, battery?.let { "$it%" }, screenTime)
+    // Jost's bullet is tiny; draw the separators a size up and bold so they read as clear dots
+    val info = buildAnnotatedString {
+        parts.forEachIndexed { i, part ->
+            if (i > 0) withStyle(SpanStyle(fontWeight = FontWeight.Black, fontSize = 22.sp)) { append(" · ") }
+            append(part)
+        }
+    }
 
     Column(horizontalAlignment = alignment) {
         Text(
             text = day,
             color = color,
             style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 84.sp,
-                lineHeight = 88.sp,
+                fontSize = 96.sp,
+                lineHeight = 100.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (-1).sp
+                letterSpacing = (-2).sp
             ),
             modifier = Modifier
                 .pressDim(onClickLabel = "Open calendar", onClick = onDayClick)
@@ -80,7 +91,9 @@ fun HomeDay(
         )
         Row(
             Modifier
-                .padding(top = 2.dp, start = 3.dp)
+                .padding(start = 4.dp)
+                // Tucked right under the word, like a subtitle
+                .offset(y = (-8).dp)
                 .pressDim(onClickLabel = "Open clock", onClick = onTimeClick)
                 .clearAndSetSemantics {
                     contentDescription = listOfNotNull(
@@ -94,9 +107,10 @@ fun HomeDay(
             Text(
                 text = info,
                 color = color,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 15.sp, letterSpacing = 0.3.sp),
+                // Readable, not a whisper: the line is the information, the word above is the mood
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 18.sp, lineHeight = 24.sp),
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.alpha(EightAlpha.SOFT)
+                modifier = Modifier.alpha(0.8f)
             )
         }
     }

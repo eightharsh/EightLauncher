@@ -133,7 +133,14 @@ fun HomeScreen(
         }
     }
 
-    val showCalendar by homeViewModel.showCalendar.collectAsState()
+    val openClock: () -> Unit = {
+        try {
+            context.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
+        } catch (e: Exception) {
+            Log.e("Error", e.message.orEmpty())
+        }
+    }
+        val showCalendar by homeViewModel.showCalendar.collectAsState()
     val density = LocalDensity.current
     // Height of the top-right corner (countdown, life clock), including the status bar; 0 when hidden
     var measuredCorner by remember { mutableIntStateOf(0) }
@@ -155,10 +162,46 @@ fun HomeScreen(
 
     Box(modifier.fillMaxSize().onSizeChanged { homeHeight = it.height }) {
       Column(Modifier.fillMaxSize()) {
+        // Day style: the day is the anchor at the top, like a page heading; the apps fill the space below
+        if (showClock && dayClock) {
+            Spacer(Modifier.height(maxOf(topClearance, 72.dp)))
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = 30.dp),
+                contentAlignment = when (homeAlignment) {
+                    Alignment.End -> Alignment.TopEnd
+                    Alignment.CenterHorizontally -> Alignment.TopCenter
+                    else -> Alignment.TopStart
+                }
+            ) {
+                val day = today
+            HomeDay(
+                today = day,
+                hour = hour,
+                minute = minute,
+                isPm = isPm,
+                twelveHour = twelveHourClock,
+                showDate = showDate,
+                screenTime = if (showScreenTimeHome) formatScreenTime(totalUsage) else null,
+                alignment = homeAlignment,
+                color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
+                onDayClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_MAIN).apply {
+                            addCategory(Intent.CATEGORY_APP_CALENDAR)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        })
+                    } catch (e: Exception) {
+                        homeViewModel.logException(e)
+                    }
+                },
+                onTimeClick = openClock
+            )
+            }
+        }
         // The calendar has its own fixed place: centred near the top, apart from the apps.
         // Adding apps or changing the Home alignment never moves it; the apps fill the space below.
         if (showCalendar) {
-            Spacer(Modifier.height(calendarTop))
+            Spacer(Modifier.height(if (showClock && dayClock) 32.dp else calendarTop))
             HomeCalendar(
                 today = today,
                 markedDay = markedDay,
@@ -195,43 +238,12 @@ fun HomeScreen(
         ) {
             //Top padding: clear of the corner, or a small gap under the calendar
             item {
-                Spacer(Modifier.height(if (showCalendar) 24.dp else topClearance))
+                Spacer(Modifier.height(if (showCalendar || (showClock && dayClock)) 24.dp else topClearance))
             }
 
             //Clock
             item {
-                val openClock: () -> Unit = {
-                    try {
-                        context.startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
-                    } catch (e: Exception) {
-                        Log.e("Error", e.message.orEmpty())
-                    }
-                }
-                if (showClock && dayClock) {
-                    val day by homeViewModel.today.collectAsState()
-                    HomeDay(
-                        today = day,
-                        hour = hour,
-                        minute = minute,
-                        isPm = isPm,
-                        twelveHour = twelveHourClock,
-                        showDate = showDate,
-                        screenTime = if (showScreenTimeHome) formatScreenTime(totalUsage) else null,
-                        alignment = homeAlignment,
-                        color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
-                        onDayClick = {
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_MAIN).apply {
-                                    addCategory(Intent.CATEGORY_APP_CALENDAR)
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                })
-                            } catch (e: Exception) {
-                                homeViewModel.logException(e)
-                            }
-                        },
-                        onTimeClick = openClock
-                    )
-                } else if (showClock) {
+                if (showClock && !dayClock) {
                     Clock(
                         hour = hour,
                         minute = minute,
@@ -331,7 +343,8 @@ fun HomeScreen(
                         doHapticFeedBack(hapticFeedback = haptics, enabled = hapticFeedbackEnabled)
                     },
                     showScreenTime = showScreenTimeApp,
-                    modifier = Modifier,
+                    // A little more air between names in the Day style, like the reference layout
+                    modifier = if (showClock && dayClock) Modifier.padding(vertical = 5.dp) else Modifier,
                     alignment = homeAlignment,
                     shadow = showWallpaper,
                     color = if (showWallpaper) MaterialTheme.colorScheme.primaryFixed else MaterialTheme.colorScheme.primary,
